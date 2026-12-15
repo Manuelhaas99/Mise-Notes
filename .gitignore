@@ -13,3 +13,14 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Kotlin compiler caches
+.kotlin/
+
+# Signing keys
+*.jks
+*.keystore
+
+# Machine-specific IDE files
+/.idea/deviceManager.xml
+/.idea/vcs.xml

@@ -1,3 +1,29 @@
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_name">Mise notes</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Recipe versions -->
+    <!-- Label shown for the original version of a recipe -->
+    <string name="version_original">Original</string>
+
+    <!-- Main screen -->
+    <string name="main_title">My recipes</string>
+    <string name="main_new_recipe">New recipe</string>
+    <string name="main_empty">You don\'t have any recipes yet. Tap New recipe to create your first one.</string>
+    <!-- Content description for the delete icon on a recipe card. %1$s = recipe title -->
+    <string name="action_delete_recipe">Delete <xliff:g id="recipe_title" example="Pasta carbonara">%1$s</xliff:g></string>
+    <plurals name="recipe_servings">
+        <item quantity="one">%1$d serving</item>
+        <item quantity="other">%1$d servings</item>
+    </plurals>
+
+    <!-- New recipe screen -->
+    <string name="new_recipe_title">New recipe</string>
+    <string name="field_title">Title</string>
+    <string name="field_category_optional">Category (optional)</string>
+    <string name="field_servings">Servings</string>
 </resources>
