@@ -37,6 +37,10 @@ android {
   buildFeatures {
     compose = true
   }
+  testOptions {
+    // JVM tests: android.util.Log and other framework calls return defaults instead of throwing.
+    unitTests.isReturnDefaultValues = true
+  }
 }
 
 ksp {
