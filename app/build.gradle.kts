@@ -1,8 +1,8 @@
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
-  id("com.google.devtools.ksp")
-  id("org.jetbrains.kotlin.plugin.serialization")
+  alias(libs.plugins.ksp)
+  alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -41,16 +41,15 @@ android {
 
 dependencies {
 
-  val room = "2.6.1" // revisa si hay una más reciente
-  implementation("androidx.room:room-runtime:$room")
-  implementation("androidx.room:room-ktx:$room")
-  ksp("androidx.room:room-compiler:$room")
+  implementation(libs.androidx.room.runtime)
+  implementation(libs.androidx.room.ktx)
+  ksp(libs.androidx.room.compiler)
 
-  implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+  implementation(libs.kotlinx.serialization.json)
 
-  implementation("androidx.navigation:navigation-compose:2.8.4")
-  implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-  implementation("androidx.compose.material:material-icons-extended")
+  implementation(libs.androidx.navigation.compose)
+  implementation(libs.androidx.lifecycle.viewmodel.compose)
+  implementation(libs.androidx.compose.material.icons.extended)
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.material3)
