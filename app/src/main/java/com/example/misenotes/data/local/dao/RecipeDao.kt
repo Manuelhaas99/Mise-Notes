@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.example.misenotes.data.local.entity.Recipe
 import com.example.misenotes.data.local.entity.RecipeVersion
+import com.example.misenotes.data.local.relation.RecipeDetail
 import com.example.misenotes.data.local.relation.RecipeSummary
 import kotlinx.coroutines.flow.Flow
 
@@ -35,6 +36,18 @@ abstract class RecipeDao {
     """
   )
   abstract fun observeRecipeSummaries(): Flow<List<RecipeSummary>>
+
+  @Query(
+    """
+    SELECT recipes.*, recipe_versions.servings, recipe_versions.prepTimeMin,
+      recipe_versions.cookingTimeMin
+    FROM recipes
+    INNER JOIN recipe_versions
+      ON recipe_versions.recipeId = recipes.id AND recipe_versions.isOriginal = 1
+    WHERE recipes.id = :id
+    """
+  )
+  abstract fun observeRecipeDetail(id: Long): Flow<RecipeDetail?>
 
   @Query("SELECT * FROM recipes WHERE id = :id")
   abstract fun observeRecipeById(id: Long): Flow<Recipe?>
