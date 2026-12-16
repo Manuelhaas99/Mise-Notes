@@ -22,7 +22,7 @@ import com.example.misenotes.data.local.entity.Tag
     RecipeTagCrossRef::class
   ],
   version = 2,
-  exportSchema = false
+  exportSchema = true
 )
 abstract class RecipesDatabase : RoomDatabase() {
 
