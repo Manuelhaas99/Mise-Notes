@@ -1,10 +1,12 @@
 package com.example.misenotes.viewmodel
 
 import com.example.misenotes.data.local.dao.RecipeDao
+import com.example.misenotes.data.local.entity.Ingredient
 import com.example.misenotes.data.local.entity.Recipe
 import com.example.misenotes.data.local.entity.RecipeVersion
-import com.example.misenotes.data.local.relation.RecipeDetail
+import com.example.misenotes.data.local.entity.Step
 import com.example.misenotes.data.local.relation.RecipeSummary
+import com.example.misenotes.data.local.relation.RecipeWithVersions
 import com.example.misenotes.data.repository.RecipeRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,7 +44,9 @@ class RecipesViewModelTest {
     override suspend fun insertRecipe(recipe: Recipe): Long = error("not used")
     override suspend fun insertVersion(recipeVersion: RecipeVersion): Long = error("not used")
     override suspend fun updateRecipe(recipe: Recipe) = error("not used")
-    override fun observeRecipeDetail(id: Long): Flow<RecipeDetail?> = error("not used")
+    override fun observeRecipeWithVersions(id: Long): Flow<RecipeWithVersions?> = error("not used")
+    override suspend fun insertIngredients(ingredients: List<Ingredient>) = error("not used")
+    override suspend fun insertSteps(steps: List<Step>) = error("not used")
     override fun observeRecipeById(id: Long): Flow<Recipe?> = error("not used")
   }
 

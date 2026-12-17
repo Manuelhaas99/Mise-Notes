@@ -4,8 +4,10 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.misenotes.data.local.RecipesDatabase
+import com.example.misenotes.data.local.entity.Ingredient
 import com.example.misenotes.data.local.entity.Recipe
 import com.example.misenotes.data.local.entity.RecipeVersion
+import com.example.misenotes.data.local.entity.Step
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -35,32 +37,44 @@ class RecipeDaoTest {
   }
 
   @Test
-  fun observeRecipeDetail_returnsOriginalVersionData() = runTest {
+  fun observeRecipeWithVersions_attachesChildrenToTheirVersion() = runTest {
     val id = dao.insertRecipe(Recipe(title = "Soup", category = "Starters"))
-    // Distinct prep and cooking times, so a query that swaps or misreads them fails.
-    dao.insertVersion(
-      RecipeVersion(recipeId = id, isOriginal = true, servings = 3, prepTimeMin = 10, cookingTimeMin = 25)
+    val originalId = dao.insertVersion(RecipeVersion(recipeId = id, isOriginal = true, servings = 3))
+    val personalId = dao.insertVersion(RecipeVersion(recipeId = id, name = "Mine", servings = 8))
+    dao.insertIngredients(
+      listOf(
+        Ingredient(versionId = originalId, name = "Carrot"),
+        Ingredient(versionId = originalId, name = "Onion"),
+        Ingredient(versionId = personalId, name = "Leek"),
+      )
     )
-    // A personal version with other values must not leak into the detail.
-    dao.insertVersion(
-      RecipeVersion(recipeId = id, name = "Mine", servings = 8, prepTimeMin = 99, cookingTimeMin = 99)
+    dao.insertSteps(
+      listOf(
+        Step(versionId = originalId, text = "Boil"),
+        Step(versionId = personalId, text = "Chop"),
+        Step(versionId = personalId, text = "Simmer"),
+      )
     )
 
-    val detail = dao.observeRecipeDetail(id).first()
+    val result = dao.observeRecipeWithVersions(id).first()
 
-    assertNotNull(detail)
-    assertEquals(id, detail!!.recipe.id)
-    assertEquals("Soup", detail.recipe.title)
-    assertEquals("Starters", detail.recipe.category)
-    assertEquals(3, detail.servings)
-    assertEquals(10, detail.prepTimeMin)
-    assertEquals(25, detail.cookingTimeMin)
+    assertNotNull(result)
+    assertEquals("Soup", result!!.recipe.title)
+    // The DAO does not sort, so compare as sets.
+    val byId = result.versions.associateBy { it.version.id }
+    assertEquals(setOf(originalId, personalId), byId.keys)
+    val original = byId.getValue(originalId)
+    val personal = byId.getValue(personalId)
+    assertEquals(setOf("Carrot", "Onion"), original.ingredients.map { it.name }.toSet())
+    assertEquals(setOf("Boil"), original.steps.map { it.text }.toSet())
+    assertEquals(setOf("Leek"), personal.ingredients.map { it.name }.toSet())
+    assertEquals(setOf("Chop", "Simmer"), personal.steps.map { it.text }.toSet())
   }
 
   @Test
-  fun observeRecipeDetail_unknownId_returnsNull() = runTest {
+  fun observeRecipeWithVersions_unknownId_returnsNull() = runTest {
     dao.createRecipeWithOriginal(Recipe(title = "Soup"), servings = 3)
 
-    assertNull(dao.observeRecipeDetail(id = 12_345).first())
+    assertNull(dao.observeRecipeWithVersions(id = 12_345).first())
   }
 }
