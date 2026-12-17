@@ -1,9 +1,196 @@
 package com.example.misenotes.ui.screens
 
-import com.example.misenotes.viewmodel.RecipesViewModel
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.misenotes.R
+import com.example.misenotes.ui.components.InfoChip
+import com.example.misenotes.ui.components.RecipeHeroCard
+import com.example.misenotes.ui.components.Stat
+import com.example.misenotes.ui.components.StatsRow
+import com.example.misenotes.ui.theme.MiseNotesTheme
+import com.example.misenotes.viewmodel.RecipeDetailUiState
+import com.example.misenotes.viewmodel.RecipeDetailViewModel
 
+@Composable
 fun RecipeDetailScreen(
-  viewModel: RecipesViewModel
-){
+  viewModel: RecipeDetailViewModel,
+  recipeId: Long,
+  onBack: () -> Unit,
+) {
+  val state by viewModel.uiState.collectAsStateWithLifecycle()
+  RecipeDetailContent(state, recipeId, onBack)
+}
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RecipeDetailContent(
+  state: RecipeDetailUiState,
+  recipeId: Long,
+  onBack: () -> Unit,
+) {
+  Scaffold(
+    topBar = {
+      TopAppBar(
+        title = {
+          if (state is RecipeDetailUiState.Content) {
+            Text(
+              state.title,
+              modifier = Modifier.semantics { heading() },
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        },
+        navigationIcon = {
+          IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
+          }
+        },
+      )
+    },
+  ) { padding ->
+    when (state) {
+      RecipeDetailUiState.Loading -> Unit
+      RecipeDetailUiState.NotFound -> Box(
+        Modifier.fillMaxSize().padding(padding),
+        contentAlignment = Alignment.Center,
+      ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+          Text(
+            stringResource(R.string.detail_not_found),
+            modifier = Modifier.padding(horizontal = 32.dp),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Spacer(Modifier.height(16.dp))
+          Button(onClick = onBack) { Text(stringResource(R.string.detail_back_to_list)) }
+        }
+      }
+      is RecipeDetailUiState.Content -> RecipeDetailBody(
+        state = state,
+        recipeId = recipeId,
+        modifier = Modifier
+          .padding(padding)
+          .verticalScroll(rememberScrollState())
+          .padding(bottom = 24.dp),
+      )
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecipeDetailBody(
+  state: RecipeDetailUiState.Content,
+  recipeId: Long,
+  modifier: Modifier = Modifier,
+) {
+  Column(modifier) {
+    RecipeHeroCard(
+      recipeId = recipeId,
+      name = stringResource(R.string.version_original),
+      modifier = Modifier.padding(horizontal = 16.dp),
+    )
+    Spacer(Modifier.height(16.dp))
+    FlowRow(
+      modifier = Modifier.padding(horizontal = 16.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      InfoChip(Icons.Rounded.Verified, stringResource(R.string.detail_original_recipe))
+      if (state.category.isNotBlank()) {
+        InfoChip(
+          Icons.AutoMirrored.Rounded.Label,
+          state.category,
+          contentDescription = stringResource(R.string.detail_category, state.category),
+        )
+      }
+    }
+    Spacer(Modifier.height(16.dp))
+    val notSet = stringResource(R.string.stat_not_set)
+    val time = if (state.totalTimeMin > 0) {
+      Stat(
+        value = state.totalTimeMin.toString(),
+        label = pluralStringResource(R.plurals.stat_label_minutes, state.totalTimeMin),
+        spokenText = pluralStringResource(R.plurals.recipe_minutes, state.totalTimeMin, state.totalTimeMin),
+      )
+    } else {
+      Stat(
+        value = notSet,
+        label = pluralStringResource(R.plurals.stat_label_minutes, 0),
+        spokenText = stringResource(R.string.stat_time_not_set),
+      )
+    }
+    val servings = Stat(
+      value = state.servings.toString(),
+      label = pluralStringResource(R.plurals.stat_label_servings, state.servings),
+      spokenText = pluralStringResource(R.plurals.recipe_servings, state.servings, state.servings),
+    )
+    val ingredients = Stat(
+      value = notSet,
+      label = pluralStringResource(R.plurals.stat_label_ingredients, 0),
+      spokenText = stringResource(R.string.stat_ingredients_not_set),
+    )
+    StatsRow(listOf(time, servings, ingredients), Modifier.padding(horizontal = 16.dp))
+  }
+}
+
+private val previewContent = RecipeDetailUiState.Content(
+  title = "Pasta carbonara",
+  category = "Italian",
+  servings = 4,
+  totalTimeMin = 35,
+)
+
+@Preview(showBackground = true)
+@Composable
+private fun RecipeDetailContentPreview() {
+  MiseNotesTheme(darkTheme = false) { RecipeDetailContent(previewContent, recipeId = 1, onBack = {}) }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecipeDetailContentDarkPreview() {
+  MiseNotesTheme(darkTheme = true) { RecipeDetailContent(previewContent, recipeId = 1, onBack = {}) }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecipeDetailNotFoundPreview() {
+  MiseNotesTheme(darkTheme = false) { RecipeDetailContent(RecipeDetailUiState.NotFound, recipeId = 1, onBack = {}) }
 }

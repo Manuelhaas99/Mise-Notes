@@ -1,0 +1,65 @@
+package com.example.misenotes.ui.screens
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.misenotes.R
+import com.example.misenotes.ui.theme.MiseNotesTheme
+import com.example.misenotes.viewmodel.RecipeDetailUiState
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class RecipeDetailContentTest {
+
+  @get:Rule
+  val composeRule = createComposeRule()
+
+  private val res = InstrumentationRegistry.getInstrumentation().targetContext.resources
+
+  @Test
+  fun content_showsTitleChipsAndStats() {
+    val state = RecipeDetailUiState.Content(title = "Pasta carbonara", category = "Italian", servings = 4, totalTimeMin = 35)
+    composeRule.setContent {
+      MiseNotesTheme { RecipeDetailContent(state, recipeId = 1, onBack = {}) }
+    }
+
+    composeRule.onNodeWithText("Pasta carbonara").assertIsDisplayed()
+    composeRule.onNodeWithText(res.getString(R.string.detail_original_recipe)).assertIsDisplayed()
+    composeRule.onNodeWithContentDescription(res.getString(R.string.detail_category, "Italian")).assertIsDisplayed()
+    composeRule.onNodeWithContentDescription(res.getQuantityString(R.plurals.recipe_minutes, 35, 35)).assertIsDisplayed()
+    composeRule.onNodeWithContentDescription(res.getQuantityString(R.plurals.recipe_servings, 4, 4)).assertIsDisplayed()
+    composeRule.onNodeWithContentDescription(res.getString(R.string.stat_ingredients_not_set)).assertIsDisplayed()
+  }
+
+  @Test
+  fun content_withoutTimeOrCategory_showsPlaceholders() {
+    val state = RecipeDetailUiState.Content(title = "Toast", category = "", servings = 1, totalTimeMin = 0)
+    composeRule.setContent {
+      MiseNotesTheme { RecipeDetailContent(state, recipeId = 2, onBack = {}) }
+    }
+
+    composeRule.onNodeWithContentDescription(res.getString(R.string.stat_time_not_set)).assertIsDisplayed()
+    composeRule.onNodeWithContentDescription(res.getString(R.string.detail_category, ""), substring = true)
+      .assertDoesNotExist()
+  }
+
+  @Test
+  fun notFound_showsBackButton() {
+    var backCalls = 0
+    composeRule.setContent {
+      MiseNotesTheme { RecipeDetailContent(RecipeDetailUiState.NotFound, recipeId = 1, onBack = { backCalls++ }) }
+    }
+
+    composeRule.onNodeWithText(res.getString(R.string.detail_not_found)).assertIsDisplayed()
+    composeRule.onNodeWithText(res.getString(R.string.detail_back_to_list)).performClick()
+
+    assertEquals(1, backCalls)
+  }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.MiseNotes" parent="android:Theme.Material.NoActionBar">
+        <!-- Same as the Compose dark (Graphite) background, so the window doesn't flash white at launch -->
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorBackground">@color/window_background</item>
+    </style>
+</resources>
