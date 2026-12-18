@@ -50,15 +50,21 @@ abstract class RecipeDao {
   @Query("SELECT * FROM recipes WHERE id = :id")
   abstract fun observeRecipeWithVersions(id: Long): Flow<RecipeWithVersions?>
 
-  @Query("SELECT * FROM recipes WHERE id = :id")
-  abstract fun observeRecipeById(id: Long): Flow<Recipe?>
-
+  /**
+   * Saves a recipe with its original version and children atomically. Ignores the recipeId/versionId
+   * and position of the arguments: list order becomes position 0..n-1.
+   */
   @Transaction
-  open suspend fun createRecipeWithOriginal(recipe: Recipe, servings: Int): Long {
+  open suspend fun createRecipeWithOriginal(
+    recipe: Recipe,
+    original: RecipeVersion,
+    ingredients: List<Ingredient>,
+    steps: List<Step>,
+  ): Long {
     val recipeId = insertRecipe(recipe)
-    insertVersion(
-      RecipeVersion(recipeId = recipeId, isOriginal = true, servings = servings)
-    )
+    val versionId = insertVersion(original.copy(recipeId = recipeId, isOriginal = true))
+    insertIngredients(ingredients.mapIndexed { i, it -> it.copy(versionId = versionId, position = i) })
+    insertSteps(steps.mapIndexed { i, it -> it.copy(versionId = versionId, position = i) })
     return recipeId
   }
 }

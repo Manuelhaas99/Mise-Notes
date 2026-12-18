@@ -47,7 +47,6 @@ class RecipesViewModelTest {
     override fun observeRecipeWithVersions(id: Long): Flow<RecipeWithVersions?> = error("not used")
     override suspend fun insertIngredients(ingredients: List<Ingredient>) = error("not used")
     override suspend fun insertSteps(steps: List<Step>) = error("not used")
-    override fun observeRecipeById(id: Long): Flow<Recipe?> = error("not used")
   }
 
   @Before

@@ -85,14 +85,14 @@ class RecipeRepositoryTest {
 
   @Test
   fun unknownId_returnsNull() = runBlocking {
-    repo.createRecipe(title = "Bread", category = "", servings = 2)
+    repo.createRecipe(RecipeDraft(title = "Bread", servings = 2))
 
     assertNull(withTimeout(5_000) { repo.observeRecipeWithVersions(12_345).first() })
   }
 
   @Test
   fun emitsAgainWhenIngredientAdded() = runBlocking {
-    val id = repo.createRecipe(title = "Bread", category = "", servings = 2)
+    val id = repo.createRecipe(RecipeDraft(title = "Bread", servings = 2))
     val emissions = Channel<RecipeWithVersions?>(Channel.UNLIMITED)
     val job = launch(Dispatchers.Default) { repo.observeRecipeWithVersions(id).collect { emissions.send(it) } }
     try {
@@ -110,5 +110,25 @@ class RecipeRepositoryTest {
     } finally {
       job.cancel()
     }
+  }
+
+  @Test
+  fun createRecipe_thenObserve_returnsStepsInOrder() = runBlocking {
+    val id = repo.createRecipe(
+      RecipeDraft(
+        title = "Bread",
+        servings = 2,
+        prepTimeMin = 15,
+        cookingTimeMin = 40,
+        steps = listOf(StepDraft("  Mix  "), StepDraft("Knead", durationMin = 10), StepDraft("Bake")),
+      )
+    )
+
+    val version = withTimeout(5_000) { repo.observeRecipeWithVersions(id).first() }!!.versions.single()
+
+    assertEquals(listOf("Mix", "Knead", "Bake"), version.steps.map { it.text })
+    assertEquals(listOf(null, 10, null), version.steps.map { it.durationMin })
+    assertEquals(15, version.version.prepTimeMin)
+    assertEquals(40, version.version.cookingTimeMin)
   }
 }

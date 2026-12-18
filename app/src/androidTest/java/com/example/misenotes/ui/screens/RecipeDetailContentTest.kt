@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.misenotes.R
 import com.example.misenotes.ui.theme.MiseNotesTheme
+import com.example.misenotes.viewmodel.DetailStep
 import com.example.misenotes.viewmodel.RecipeDetailUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -26,7 +27,8 @@ class RecipeDetailContentTest {
   @Test
   fun content_showsTitleChipsAndStats() {
     val state = RecipeDetailUiState.Content(
-      title = "Pasta carbonara", category = "Italian", servings = 4, totalTimeMin = 35, ingredientCount = 0
+      title = "Pasta carbonara", category = "Italian", servings = 4, totalTimeMin = 35, ingredientCount = 0,
+      steps = emptyList(),
     )
     composeRule.setContent {
       MiseNotesTheme { RecipeDetailContent(state, recipeId = 1, onBack = {}) }
@@ -42,7 +44,9 @@ class RecipeDetailContentTest {
 
   @Test
   fun content_withoutTimeOrCategory_showsPlaceholders() {
-    val state = RecipeDetailUiState.Content(title = "Toast", category = "", servings = 1, totalTimeMin = 0, ingredientCount = 0)
+    val state = RecipeDetailUiState.Content(
+      title = "Toast", category = "", servings = 1, totalTimeMin = 0, ingredientCount = 0, steps = emptyList()
+    )
     composeRule.setContent {
       MiseNotesTheme { RecipeDetailContent(state, recipeId = 2, onBack = {}) }
     }
@@ -63,5 +67,34 @@ class RecipeDetailContentTest {
     composeRule.onNodeWithText(res.getString(R.string.detail_back_to_list)).performClick()
 
     assertEquals(1, backCalls)
+  }
+
+  @Test
+  fun content_withSteps_showsStepsSection() {
+    val state = RecipeDetailUiState.Content(
+      title = "Soup", category = "", servings = 2, totalTimeMin = 0, ingredientCount = 0,
+      steps = listOf(DetailStep(id = 1, text = "Chop the onion", durationMin = 8), DetailStep(id = 2, text = "Boil", durationMin = null)),
+    )
+    composeRule.setContent {
+      MiseNotesTheme { RecipeDetailContent(state, recipeId = 1, onBack = {}) }
+    }
+
+    composeRule.onNodeWithText(res.getString(R.string.section_steps)).assertExists()
+    composeRule.onNodeWithText("Chop the onion", useUnmergedTree = true).assertExists()
+    composeRule.onNodeWithText("Boil", useUnmergedTree = true).assertExists()
+    composeRule.onNodeWithContentDescription(res.getQuantityString(R.plurals.recipe_minutes, 8, 8), useUnmergedTree = true)
+      .assertExists()
+  }
+
+  @Test
+  fun content_withoutSteps_hidesStepsSection() {
+    val state = RecipeDetailUiState.Content(
+      title = "Soup", category = "", servings = 2, totalTimeMin = 0, ingredientCount = 0, steps = emptyList()
+    )
+    composeRule.setContent {
+      MiseNotesTheme { RecipeDetailContent(state, recipeId = 1, onBack = {}) }
+    }
+
+    composeRule.onNodeWithText(res.getString(R.string.section_steps)).assertDoesNotExist()
   }
 }

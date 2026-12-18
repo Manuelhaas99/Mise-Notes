@@ -2,6 +2,8 @@ package com.example.misenotes.data.repository
 
 import com.example.misenotes.data.local.dao.RecipeDao
 import com.example.misenotes.data.local.entity.Recipe
+import com.example.misenotes.data.local.entity.RecipeVersion
+import com.example.misenotes.data.local.entity.Step
 import com.example.misenotes.data.local.relation.RecipeSummary
 import com.example.misenotes.data.local.relation.RecipeWithVersions
 import com.example.misenotes.data.local.relation.sortedForDisplay
@@ -14,13 +16,17 @@ class RecipeRepository(private val dao: RecipeDao) {
   fun observeRecipeWithVersions(id: Long): Flow<RecipeWithVersions?> =
     dao.observeRecipeWithVersions(id).map { it?.sortedForDisplay() }
 
-  suspend fun createRecipe(title: String, category: String, servings: Int): Long =
+  suspend fun createRecipe(draft: RecipeDraft): Long =
     dao.createRecipeWithOriginal(
-      Recipe(
-        title = title.trim(),
-        category = category.trim()
+      recipe = Recipe(title = draft.title.trim(), category = draft.category.trim()),
+      original = RecipeVersion(
+        recipeId = 0,
+        servings = draft.servings,
+        prepTimeMin = draft.prepTimeMin,
+        cookingTimeMin = draft.cookingTimeMin,
       ),
-      servings
+      ingredients = emptyList(),
+      steps = draft.steps.map { Step(versionId = 0, text = it.text.trim(), durationMin = it.durationMin) },
     )
 
   suspend fun deleteRecipe(recipe: Recipe) = dao.deleteRecipe(recipe)

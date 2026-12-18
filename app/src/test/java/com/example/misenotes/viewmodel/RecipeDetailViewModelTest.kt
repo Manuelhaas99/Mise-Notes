@@ -40,7 +40,6 @@ class RecipeDetailViewModelTest {
     override suspend fun updateRecipe(recipe: Recipe) = error("not used")
     override suspend fun deleteRecipe(recipe: Recipe) = error("not used")
     override fun observeRecipeSummaries(): Flow<List<RecipeSummary>> = error("not used")
-    override fun observeRecipeById(id: Long): Flow<Recipe?> = error("not used")
   }
 
   private val soupRecipe = Recipe(id = 1, title = "Soup", category = "Starters")
@@ -68,7 +67,7 @@ class RecipeDetailViewModelTest {
   private val soup = RecipeWithVersions(recipe = soupRecipe, versions = listOf(original))
 
   private val soupContent = RecipeDetailUiState.Content(
-    title = "Soup", category = "Starters", servings = 3, totalTimeMin = 35, ingredientCount = 2
+    title = "Soup", category = "Starters", servings = 3, totalTimeMin = 35, ingredientCount = 2, steps = emptyList()
   )
 
   @Before
@@ -136,5 +135,23 @@ class RecipeDetailViewModelTest {
     details.emit(RecipeWithVersions(recipe = soupRecipe, versions = listOf(personal)))
 
     assertEquals(RecipeDetailUiState.NotFound, vm.uiState.value)
+  }
+
+  @Test
+  fun originalSteps_shownInPositionOrderWithDuration() = runTest {
+    val vm = subscribedViewModel()
+    val withSteps = original.copy(
+      steps = listOf(
+        Step(id = 21, versionId = 7, position = 1, text = "Simmer", durationMin = 20),
+        Step(id = 22, versionId = 7, position = 0, text = "Chop"),
+      )
+    )
+
+    details.emit(RecipeWithVersions(recipe = soupRecipe, versions = listOf(withSteps)))
+
+    assertEquals(
+      listOf(DetailStep(id = 22, text = "Chop", durationMin = null), DetailStep(id = 21, text = "Simmer", durationMin = 20)),
+      (vm.uiState.value as RecipeDetailUiState.Content).steps,
+    )
   }
 }
