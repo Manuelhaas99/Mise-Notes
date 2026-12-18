@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -41,7 +42,9 @@ import com.example.misenotes.ui.components.InfoChip
 import com.example.misenotes.ui.components.RecipeHeroCard
 import com.example.misenotes.ui.components.Stat
 import com.example.misenotes.ui.components.StatsRow
+import com.example.misenotes.ui.components.StepCard
 import com.example.misenotes.ui.theme.MiseNotesTheme
+import com.example.misenotes.viewmodel.DetailStep
 import com.example.misenotes.viewmodel.RecipeDetailUiState
 import com.example.misenotes.viewmodel.RecipeDetailViewModel
 
@@ -167,6 +170,21 @@ private fun RecipeDetailBody(
       spokenText = stringResource(R.string.stat_ingredients_not_set),
     )
     StatsRow(listOf(time, servings, ingredients), Modifier.padding(horizontal = 16.dp))
+    if (state.steps.isNotEmpty()) {
+      Text(
+        stringResource(R.string.section_steps),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+          .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp)
+          .semantics { heading() },
+      )
+      Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        state.steps.forEachIndexed { index, step ->
+          key(step.id) { StepCard(number = index + 1, text = step.text, durationMin = step.durationMin) }
+        }
+      }
+    }
   }
 }
 
@@ -176,15 +194,20 @@ private val previewContent = RecipeDetailUiState.Content(
   servings = 4,
   totalTimeMin = 35,
   ingredientCount = 0,
+  steps = listOf(
+    DetailStep(id = 1, text = "Boil the pasta in salted water until al dente.", durationMin = 10),
+    DetailStep(id = 2, text = "Whisk the eggs with the grated cheese and plenty of black pepper.", durationMin = null),
+    DetailStep(id = 3, text = "Fry the guanciale, then toss everything together off the heat.", durationMin = 8),
+  ),
 )
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, heightDp = 1000)
 @Composable
 private fun RecipeDetailContentPreview() {
   MiseNotesTheme(darkTheme = false) { RecipeDetailContent(previewContent, recipeId = 1, onBack = {}) }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, heightDp = 1000)
 @Composable
 private fun RecipeDetailContentDarkPreview() {
   MiseNotesTheme(darkTheme = true) { RecipeDetailContent(previewContent, recipeId = 1, onBack = {}) }

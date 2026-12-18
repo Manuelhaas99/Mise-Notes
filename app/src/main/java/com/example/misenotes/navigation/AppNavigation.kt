@@ -13,6 +13,7 @@ import androidx.navigation.toRoute
 import com.example.misenotes.ui.screens.MainScreen
 import com.example.misenotes.ui.screens.NewRecipeScreen
 import com.example.misenotes.ui.screens.RecipeDetailScreen
+import com.example.misenotes.viewmodel.NewRecipeViewModel
 import com.example.misenotes.viewmodel.RecipeDetailViewModel
 import com.example.misenotes.viewmodel.RecipesViewModel
 
@@ -45,7 +46,7 @@ fun AppNavigation(
     }
     composable<AppsScreens.NewRecipeScreen> {
       NewRecipeScreen(
-        viewModel = viewModel,
+        viewModel = viewModel(factory = NewRecipeViewModel.Factory(context)),
         onBack = dropUnlessResumed { navController.popBackStack() },
         onSaved = { navController.popBackStack() }
       )

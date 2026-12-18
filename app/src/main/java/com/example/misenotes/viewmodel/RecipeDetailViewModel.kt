@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
+/** One step of the version shown in the detail, already in display order. */
+data class DetailStep(val id: Long, val text: String, val durationMin: Int?)
+
 sealed interface RecipeDetailUiState {
   data object Loading : RecipeDetailUiState
   data object NotFound : RecipeDetailUiState
@@ -21,6 +24,7 @@ sealed interface RecipeDetailUiState {
     val servings: Int,
     val totalTimeMin: Int,
     val ingredientCount: Int,
+    val steps: List<DetailStep>,
   ) : RecipeDetailUiState
 }
 
@@ -48,5 +52,6 @@ private fun RecipeWithVersions.toContent(): RecipeDetailUiState.Content? {
     servings = original.version.servings,
     totalTimeMin = original.version.prepTimeMin + original.version.cookingTimeMin,
     ingredientCount = original.ingredients.size,
+    steps = original.steps.map { DetailStep(it.id, it.text, it.durationMin) },
   )
 }

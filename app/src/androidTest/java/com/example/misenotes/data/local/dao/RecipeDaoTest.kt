@@ -1,5 +1,6 @@
 package com.example.misenotes.data.local.dao
 
+import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -9,11 +10,14 @@ import com.example.misenotes.data.local.entity.Recipe
 import com.example.misenotes.data.local.entity.RecipeVersion
 import com.example.misenotes.data.local.entity.Step
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,8 +77,65 @@ class RecipeDaoTest {
 
   @Test
   fun observeRecipeWithVersions_unknownId_returnsNull() = runTest {
-    dao.createRecipeWithOriginal(Recipe(title = "Soup"), servings = 3)
+    dao.createRecipeWithOriginal(
+      recipe = Recipe(title = "Soup"),
+      original = RecipeVersion(recipeId = 0, servings = 3),
+      ingredients = emptyList(),
+      steps = emptyList(),
+    )
 
     assertNull(dao.observeRecipeWithVersions(id = 12_345).first())
   }
+
+  @Test
+  fun createRecipeWithOriginal_failureMidway_rollsBackEverything() {
+    // Two steps with the same explicit id: the second insert fails after the recipe and version are in.
+    assertThrows(SQLiteConstraintException::class.java) {
+      runBlocking {
+        dao.createRecipeWithOriginal(
+          recipe = Recipe(title = "Soup"),
+          original = RecipeVersion(recipeId = 0, servings = 2),
+          ingredients = listOf(Ingredient(versionId = 0, name = "Carrot")),
+          steps = listOf(Step(id = 1, versionId = 0, text = "Chop"), Step(id = 1, versionId = 0, text = "Boil")),
+        )
+      }
+    }
+
+    for (table in listOf("recipes", "recipe_versions", "ingredients", "steps")) {
+      assertEquals("rows in $table", 0, countRows(table))
+    }
+  }
+
+  @Test
+  fun createRecipeWithOriginal_assignsVersionAndPositions() = runTest {
+    val id = dao.createRecipeWithOriginal(
+      recipe = Recipe(title = "Soup"),
+      original = RecipeVersion(recipeId = 999, servings = 2, prepTimeMin = 10, cookingTimeMin = 25),
+      ingredients = emptyList(),
+      // Positions and version ids are junk on purpose: the DAO replaces them.
+      steps = listOf(
+        Step(versionId = 555, position = 7, text = "Chop"),
+        Step(versionId = 555, position = 7, text = "Boil", durationMin = 8),
+        Step(versionId = 555, position = -3, text = "Serve"),
+      ),
+    )
+
+    val version = dao.observeRecipeWithVersions(id).first()!!.versions.single()
+
+    assertTrue(version.version.isOriginal)
+    assertEquals(id, version.version.recipeId)
+    assertEquals(10, version.version.prepTimeMin)
+    assertEquals(25, version.version.cookingTimeMin)
+    val steps = version.steps.sortedBy { it.position }
+    assertEquals(listOf(0, 1, 2), steps.map { it.position })
+    assertEquals(listOf("Chop", "Boil", "Serve"), steps.map { it.text })
+    assertEquals(listOf(null, 8, null), steps.map { it.durationMin })
+    assertTrue(steps.all { it.versionId == version.version.id })
+  }
+
+  private fun countRows(table: String): Int =
+    db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM $table").use { cursor ->
+      cursor.moveToFirst()
+      cursor.getInt(0)
+    }
 }
