@@ -25,7 +25,9 @@ class RecipeDetailContentTest {
 
   @Test
   fun content_showsTitleChipsAndStats() {
-    val state = RecipeDetailUiState.Content(title = "Pasta carbonara", category = "Italian", servings = 4, totalTimeMin = 35)
+    val state = RecipeDetailUiState.Content(
+      title = "Pasta carbonara", category = "Italian", servings = 4, totalTimeMin = 35, ingredientCount = 0
+    )
     composeRule.setContent {
       MiseNotesTheme { RecipeDetailContent(state, recipeId = 1, onBack = {}) }
     }
@@ -40,7 +42,7 @@ class RecipeDetailContentTest {
 
   @Test
   fun content_withoutTimeOrCategory_showsPlaceholders() {
-    val state = RecipeDetailUiState.Content(title = "Toast", category = "", servings = 1, totalTimeMin = 0)
+    val state = RecipeDetailUiState.Content(title = "Toast", category = "", servings = 1, totalTimeMin = 0, ingredientCount = 0)
     composeRule.setContent {
       MiseNotesTheme { RecipeDetailContent(state, recipeId = 2, onBack = {}) }
     }

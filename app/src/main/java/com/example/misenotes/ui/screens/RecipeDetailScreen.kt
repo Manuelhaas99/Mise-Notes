@@ -175,6 +175,7 @@ private val previewContent = RecipeDetailUiState.Content(
   category = "Italian",
   servings = 4,
   totalTimeMin = 35,
+  ingredientCount = 0,
 )
 
 @Preview(showBackground = true)
