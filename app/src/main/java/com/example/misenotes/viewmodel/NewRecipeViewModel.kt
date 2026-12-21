@@ -55,15 +55,18 @@ class NewRecipeViewModel(
   fun onModeChange(mode: FormMode) = update { it.copy(mode = mode) }
   fun onTitleChange(value: String) = update { it.copy(title = value) }
   fun onDescriptionChange(value: String) = update { it.copy(description = value) }
-  fun onCategoryChange(value: String) = update { it.copy(category = value) }
   fun onVersionNameChange(value: String) = update { it.copy(versionName = value) }
   fun onVersionDescriptionChange(value: String) = update { it.copy(versionDescription = value) }
   fun onServingsChange(value: String) = update { it.copy(servings = value) }
   fun onPrepTimeChange(value: String) = update { it.copy(prepTime = value) }
   fun onCookingTimeChange(value: String) = update { it.copy(cookingTime = value) }
 
-  /** Adds an empty ingredient at the end, opens it in the editor and returns its key. */
-  fun addIngredient(): Long {
+  /**
+   * Adds an empty ingredient at the end, opens it in the editor and returns its key; returns null and does nothing
+   * while another item is open, so a second quick tap cannot add a second item.
+   */
+  fun addIngredient(): Long? {
+    if (form.editing != null) return null
     val key = form.nextIngredientKey
     update {
       it.copy(
@@ -115,8 +118,12 @@ class NewRecipeViewModel(
     return target
   }
 
-  /** Adds an empty step at the end, opens it in the editor and returns its key. */
-  fun addStep(): Long {
+  /**
+   * Adds an empty step at the end, opens it in the editor and returns its key; returns null and does nothing
+   * while another item is open, so a second quick tap cannot add a second item.
+   */
+  fun addStep(): Long? {
+    if (form.editing != null) return null
     val key = form.nextStepKey
     update {
       it.copy(

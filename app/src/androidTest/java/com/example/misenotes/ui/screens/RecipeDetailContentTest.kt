@@ -8,7 +8,9 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.misenotes.R
+import com.example.misenotes.data.local.entity.MeasurementUnit
 import com.example.misenotes.ui.theme.MiseNotesTheme
+import com.example.misenotes.viewmodel.DetailIngredient
 import com.example.misenotes.viewmodel.DetailStep
 import com.example.misenotes.viewmodel.RecipeDetailUiState
 import org.junit.Assert.assertEquals
@@ -102,5 +104,42 @@ class RecipeDetailContentTest {
     }
 
     composeRule.onNodeWithText(res.getString(R.string.section_steps)).assertDoesNotExist()
+  }
+
+  @Test
+  fun content_showsDescriptionIngredientsAndStepTitles() {
+    val state = RecipeDetailUiState.Content(
+      title = "Soup", category = "", servings = 2, totalTimeMin = 0, description = "Warm and simple",
+      ingredients = listOf(
+        DetailIngredient(id = 1, name = "leeks", quantity = 2.0, unit = MeasurementUnit.PIECE, preparation = "sliced"),
+        DetailIngredient(id = 2, name = "milk", quantity = 0.5, unit = MeasurementUnit.CUP, preparation = ""),
+        DetailIngredient(id = 3, name = "Salt", quantity = 0.0, unit = MeasurementUnit.TO_TASTE, preparation = ""),
+      ),
+      steps = listOf(DetailStep(id = 1, title = "Boil everything", text = "", durationMin = null)),
+    )
+    composeRule.setContent {
+      MiseNotesTheme { RecipeDetailContent(state, recipeId = 1, onBack = {}) }
+    }
+
+    composeRule.onNodeWithText("Warm and simple").assertExists()
+    composeRule.onNodeWithContentDescription(res.getQuantityString(R.plurals.recipe_ingredients, 3, 3)).assertExists()
+    composeRule.onNodeWithText(res.getString(R.string.section_ingredients)).assertExists()
+    composeRule.onNodeWithText("2 leeks, sliced").assertExists()
+    composeRule.onNodeWithText("1/2 cup milk").assertExists()
+    composeRule.onNodeWithText("Salt, to taste").assertExists()
+    composeRule.onNodeWithText("Boil everything", useUnmergedTree = true).assertExists()
+  }
+
+  @Test
+  fun content_withoutIngredients_hidesTheirSection() {
+    val state = RecipeDetailUiState.Content(
+      title = "Soup", category = "", servings = 2, totalTimeMin = 0,
+      description = "", ingredients = emptyList(), steps = emptyList(),
+    )
+    composeRule.setContent {
+      MiseNotesTheme { RecipeDetailContent(state, recipeId = 1, onBack = {}) }
+    }
+
+    composeRule.onNodeWithText(res.getString(R.string.section_ingredients)).assertDoesNotExist()
   }
 }

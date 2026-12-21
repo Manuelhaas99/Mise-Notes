@@ -5,17 +5,105 @@
     <string name="action_back">Back</string>
     <!-- Close button of a full-screen form; discards it -->
     <string name="action_close">Close</string>
-    <!-- Snackbar action that restores a recipe or a step just removed -->
+    <!-- Snackbar action that restores a recipe, a step or an ingredient just removed -->
     <string name="action_undo">Undo</string>
 
     <!-- Recipe versions -->
     <!-- Label shown for the original version of a recipe -->
     <string name="version_original">Original</string>
 
+    <!-- Ingredients -->
+    <!-- Section heading above the list of ingredients, in the recipe detail and in the new recipe form -->
+    <string name="section_ingredients">Ingredients</string>
+    <!-- One ingredient. %1$s = quantity, such as "1/2"; %2$s = unit, such as "cups"; %3$s = name typed by the user -->
+    <string name="ingredient_line"><xliff:g id="quantity" example="200">%1$s</xliff:g> <xliff:g id="unit" example="g">%2$s</xliff:g> <xliff:g id="name" example="flour">%3$s</xliff:g></string>
+    <!-- One ingredient counted in pieces. %1$s = quantity, %2$s = name typed by the user -->
+    <string name="ingredient_line_no_unit"><xliff:g id="quantity" example="2">%1$s</xliff:g> <xliff:g id="name" example="eggs">%2$s</xliff:g></string>
+    <!-- One ingredient without a quantity. %1$s = name typed by the user -->
+    <string name="ingredient_line_to_taste"><xliff:g id="name" example="Salt">%1$s</xliff:g>, to taste</string>
+    <!-- Ingredient followed by how to prepare it. %1$s = one of the ingredient lines above, %2$s = preparation typed by the user -->
+    <string name="ingredient_with_preparation"><xliff:g id="ingredient" example="2 cloves garlic">%1$s</xliff:g>, <xliff:g id="preparation" example="chopped">%2$s</xliff:g></string>
+
+    <!-- Units, written between the quantity and the ingredient name ("200 g flour"); abbreviate where usual -->
+    <string name="unit_gram">g</string>
+    <string name="unit_kilogram">kg</string>
+    <string name="unit_ounce">oz</string>
+    <string name="unit_pound">lb</string>
+    <string name="unit_milliliter">ml</string>
+    <string name="unit_centiliter">cl</string>
+    <string name="unit_liter">l</string>
+    <string name="unit_fluid_ounce">fl oz</string>
+    <string name="unit_tablespoon">tbsp</string>
+    <string name="unit_teaspoon">tsp</string>
+    <plurals name="unit_cup">
+        <item quantity="one">cup</item>
+        <item quantity="other">cups</item>
+    </plurals>
+    <plurals name="unit_pint">
+        <item quantity="one">pint</item>
+        <item quantity="other">pints</item>
+    </plurals>
+    <plurals name="unit_quart">
+        <item quantity="one">quart</item>
+        <item quantity="other">quarts</item>
+    </plurals>
+    <plurals name="unit_clove">
+        <item quantity="one">clove</item>
+        <item quantity="other">cloves</item>
+    </plurals>
+    <plurals name="unit_slice">
+        <item quantity="one">slice</item>
+        <item quantity="other">slices</item>
+    </plurals>
+    <plurals name="unit_can">
+        <item quantity="one">can</item>
+        <item quantity="other">cans</item>
+    </plurals>
+    <plurals name="unit_bunch">
+        <item quantity="one">bunch</item>
+        <item quantity="other">bunches</item>
+    </plurals>
+    <plurals name="unit_handful">
+        <item quantity="one">handful</item>
+        <item quantity="other">handfuls</item>
+    </plurals>
+    <plurals name="unit_dash">
+        <item quantity="one">dash</item>
+        <item quantity="other">dashes</item>
+    </plurals>
+    <plurals name="unit_pinch">
+        <item quantity="one">pinch</item>
+        <item quantity="other">pinches</item>
+    </plurals>
+
+    <!-- Units, full names listed in the unit menu -->
+    <string name="unit_name_gram">Grams</string>
+    <string name="unit_name_kilogram">Kilograms</string>
+    <string name="unit_name_ounce">Ounces</string>
+    <string name="unit_name_pound">Pounds</string>
+    <string name="unit_name_milliliter">Milliliters</string>
+    <string name="unit_name_centiliter">Centiliters</string>
+    <string name="unit_name_liter">Liters</string>
+    <string name="unit_name_fluid_ounce">Fluid ounces</string>
+    <string name="unit_name_cup">Cups</string>
+    <string name="unit_name_tablespoon">Tablespoons</string>
+    <string name="unit_name_teaspoon">Teaspoons</string>
+    <string name="unit_name_pint">Pints</string>
+    <string name="unit_name_quart">Quarts</string>
+    <string name="unit_name_piece">Pieces</string>
+    <string name="unit_name_clove">Cloves</string>
+    <string name="unit_name_slice">Slices</string>
+    <string name="unit_name_can">Cans</string>
+    <string name="unit_name_bunch">Bunches</string>
+    <string name="unit_name_handful">Handfuls</string>
+    <string name="unit_name_dash">Dashes</string>
+    <string name="unit_name_pinch">Pinches</string>
+    <string name="unit_name_to_taste">To taste</string>
+
     <!-- Steps -->
     <!-- Section heading above the list of steps, in the recipe detail and in the new recipe form -->
     <string name="section_steps">Steps</string>
-    <!-- Visible heading of one step in the form; spoken label of the big step number in the detail. %1$d = step number -->
+    <!-- Title of a step without one and of the step editor in the form; spoken label of the big step number in the detail. %1$d = step number -->
     <string name="step_number">Step <xliff:g id="number" example="2">%1$d</xliff:g></string>
     <!-- Small chip with the time of one step; "min" is the abbreviation of minutes. Keep it short. %1$d = minutes -->
     <plurals name="step_duration_short">
@@ -78,27 +166,40 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
+    <!-- Spoken number of ingredients of a recipe. %1$d = ingredients -->
+    <plurals name="recipe_ingredients">
+        <item quantity="one">%1$d ingredient</item>
+        <item quantity="other">%1$d ingredients</item>
+    </plurals>
 
     <!-- New recipe screen -->
     <string name="new_recipe_title">New recipe</string>
+    <!-- Screen title while the form creates a version of an existing recipe -->
+    <string name="new_version_title">New version</string>
+    <!-- The two options of the selector at the top of the form. Keep them short: they share one row -->
+    <string name="mode_new_recipe">New recipe</string>
+    <string name="mode_version_of_another">Version of another</string>
+    <!-- Large area at the top of the form where the recipe photo goes -->
+    <string name="action_add_photo">Add photo</string>
+    <!-- Messages for buttons whose feature isn't ready -->
+    <string name="photo_coming_soon">Photos are coming in a later update</string>
+    <string name="draft_coming_soon">Drafts are coming in a later update</string>
+    <string name="versions_coming_soon">Versions are coming in a later update</string>
     <string name="field_recipe_name">Recipe name</string>
     <!-- Example shown inside the empty recipe name field -->
     <string name="field_recipe_name_placeholder">e.g. Spanish omelette</string>
-    <string name="field_category_optional">Category (optional)</string>
     <string name="field_servings">Servings</string>
     <!-- Error under the servings field -->
     <string name="field_servings_error">Enter a number greater than 0</string>
-    <!-- Main button at the bottom of the new recipe form -->
-    <string name="action_save_recipe">Save recipe</string>
     <!-- Dialog shown when closing the new recipe form with unsaved text -->
     <string name="discard_recipe_title">Discard this recipe?</string>
     <string name="action_discard">Discard</string>
     <string name="action_keep_editing">Keep editing</string>
-    <!-- Label of the preparation time field; the value is in minutes. Keep it short: two fields share one row -->
-    <string name="field_prep_time">Prep time</string>
-    <!-- Label of the cooking time field; the value is in minutes. Keep it short: two fields share one row -->
-    <string name="field_cooking_time">Cook time</string>
-    <!-- Abbreviation of minutes, shown after the number inside every minutes field. Keep it very short -->
+    <!-- Label of the preparation time field; the value is in minutes. Keep it very short: three fields share one row -->
+    <string name="field_prep_time">Prep</string>
+    <!-- Label of the cooking time field; the value is in minutes. Keep it very short: three fields share one row -->
+    <string name="field_cooking_time">Cook</string>
+    <!-- Abbreviation of minutes, inside every minutes field: alone while empty, after the number otherwise. Keep it very short -->
     <string name="field_minutes_suffix">min</string>
     <!-- Error under a minutes field. %1$d = maximum number of minutes (1440, one day) -->
     <string name="field_minutes_error">Enter a whole number from 0 to <xliff:g id="max" example="1440">%1$d</xliff:g></string>
@@ -108,21 +209,90 @@
     <string name="field_step_text_placeholder">e.g. Chop the onion and fry it gently</string>
     <!-- Label of the optional time field of one step; the value is in minutes -->
     <string name="field_step_duration">Time (optional)</string>
-    <!-- Button under the steps of the form; adds an empty step at the end -->
+    <!-- Card after the last step of the form; adds an empty step at the end -->
     <string name="action_add_step">Add step</string>
-    <!-- Content description of the button that moves a step one place up. %1$d = step number -->
-    <string name="action_move_step_up">Move step <xliff:g id="number" example="2">%1$d</xliff:g> up</string>
-    <!-- Content description of the button that moves a step one place down. %1$d = step number (a position, not a count) -->
-    <string name="action_move_step_down" tools:ignore="PluralsCandidate">Move step <xliff:g id="number" example="2">%1$d</xliff:g> down</string>
     <!-- Content description of the button that deletes a step from the form. %1$d = step number -->
     <string name="action_remove_step">Remove step <xliff:g id="number" example="2">%1$d</xliff:g></string>
-    <!-- Snackbar shown after removing a step that had text; its action is action_undo. %1$d = number the step had (a position, not a count) -->
+    <!-- Snackbar shown after removing a step that had something typed; its action is action_undo. %1$d = number the step had (a position, not a count) -->
     <string name="step_removed" tools:ignore="PluralsCandidate">Step <xliff:g id="number" example="2">%1$d</xliff:g> removed</string>
     <!-- Spoken by screen readers after moving a step. %1$d = new step number, %2$d = total steps -->
     <string name="step_moved_announcement">Moved to step <xliff:g id="number" example="1">%1$d</xliff:g> of <xliff:g id="total" example="3">%2$d</xliff:g></string>
-    <!-- Note under the steps of the form while some step has no instructions. %1$d = number of empty steps -->
+    <!-- Note under the steps of the form while some step has only minutes, no title or instructions. %1$d = number of such steps -->
     <plurals name="steps_blank_hint">
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> empty step won\'t be saved.</item>
         <item quantity="other"><xliff:g id="count" example="2">%1$d</xliff:g> empty steps won\'t be saved.</item>
     </plurals>
+    <!-- Error under the minutes of a step card of the form; the details are in the step editor -->
+    <string name="step_time_invalid">Check the time</string>
+    <!-- Hint next to the "Steps" heading: the cards scroll sideways -->
+    <string name="steps_swipe_hint">Swipe →</string>
+    <!-- Accessibility action label of a step card; TalkBack reads "Double-tap to Edit step" -->
+    <string name="action_edit_step">Edit step</string>
+    <!-- Label of the title field of one step -->
+    <string name="field_step_title">Title</string>
+    <string name="field_step_title_placeholder">e.g. Make the sofrito</string>
+    <!-- Shown on the card of a step without instructions -->
+    <string name="step_text_placeholder">Write this step…</string>
+    <!-- Buttons and screen reader actions that change the order of the steps -->
+    <string name="action_move_step_earlier">Move earlier</string>
+    <string name="action_move_step_later">Move later</string>
+    <!-- Description fields: of a new recipe and of a version of another recipe -->
+    <string name="field_description">Description</string>
+    <string name="field_description_placeholder">Tell what the recipe is about, its origin or a tip…</string>
+    <string name="field_version_description">What changes in your version</string>
+    <string name="field_version_description_placeholder">e.g. Dairy-free: oat drink and olive oil</string>
+    <string name="field_version_name">Your version name</string>
+    <string name="field_version_name_placeholder">e.g. Dairy-free</string>
+    <!-- Card with the recipe a new version starts from -->
+    <string name="based_on_label">Based on</string>
+    <string name="based_on_none">Choose a recipe</string>
+    <string name="based_on_coming_soon">Available in a later update</string>
+    <!-- Button on the "Based on" card; opens the list of recipes -->
+    <string name="action_choose_base">Choose</string>
+    <!-- Explains how editing works while creating a version of another recipe -->
+    <string name="version_hint">Tap an ingredient or a step to change it. Only differences from the original are saved.</string>
+    <!-- Counter next to the "Ingredients" heading of the form -->
+    <plurals name="ingredients_count_items">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> item</item>
+        <item quantity="other"><xliff:g id="count" example="2">%1$d</xliff:g> items</item>
+    </plurals>
+    <!-- Counter next to the "Ingredients" heading: ingredients that differ from the original recipe -->
+    <plurals name="version_changes_count">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> change</item>
+        <item quantity="other"><xliff:g id="count" example="2">%1$d</xliff:g> changes</item>
+    </plurals>
+    <string name="action_add_ingredient">Add ingredient</string>
+    <!-- Accessibility action label of an ingredient row; TalkBack reads "Double-tap to Edit ingredient" -->
+    <string name="action_edit_ingredient">Edit ingredient</string>
+    <!-- Titles of the ingredient editor -->
+    <string name="ingredient_editor_title_new">New ingredient</string>
+    <string name="ingredient_editor_title_edit">Edit ingredient</string>
+    <!-- Row of an ingredient with nothing typed yet -->
+    <string name="ingredient_placeholder">Ingredient…</string>
+    <string name="field_ingredient_name">Ingredient</string>
+    <string name="field_ingredient_name_placeholder">e.g. Flour</string>
+    <string name="field_quantity">Quantity</string>
+    <!-- Error under the quantity field; "1/2" is written as it is typed -->
+    <string name="field_quantity_error" tools:ignore="TypographyFractions">Enter a number, like 2, 0.5 or 1/2</string>
+    <string name="field_unit">Unit</string>
+    <!-- How the ingredient is prepared before cooking -->
+    <string name="field_preparation">Preparation (optional)</string>
+    <string name="field_preparation_placeholder">e.g. chopped</string>
+    <!-- Errors on an ingredient, in its row and in its editor -->
+    <string name="ingredient_name_missing">Add a name</string>
+    <string name="ingredient_quantity_invalid">Check the quantity</string>
+    <string name="action_remove_ingredient">Remove ingredient</string>
+    <!-- Buttons and screen reader actions that change the order of the ingredients -->
+    <string name="action_move_ingredient_up">Move up</string>
+    <string name="action_move_ingredient_down">Move down</string>
+    <!-- Snackbar shown after removing an ingredient that had something typed; its action is action_undo -->
+    <string name="ingredient_removed">Ingredient removed</string>
+    <!-- Spoken by screen readers after moving an ingredient. %1$d = new position, %2$d = total ingredients -->
+    <string name="ingredient_moved_announcement">Moved to position <xliff:g id="position" example="1">%1$d</xliff:g> of <xliff:g id="total" example="3">%2$d</xliff:g></string>
+    <!-- Closes the editor of an ingredient or a step; everything is already kept -->
+    <string name="action_done">Done</string>
+    <!-- Buttons at the bottom of the form: keep it as a draft, or save it as a recipe or as a version -->
+    <string name="action_draft">Draft</string>
+    <string name="action_publish_recipe">Publish recipe</string>
+    <string name="action_save_version">Save version</string>
 </resources>

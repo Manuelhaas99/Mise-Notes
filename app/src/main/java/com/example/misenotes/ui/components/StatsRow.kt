@@ -33,7 +33,7 @@ fun StatsRow(
     modifier = modifier
       .fillMaxWidth()
       .clip(MaterialTheme.shapes.large)
-      .background(MaterialTheme.colorScheme.surfaceContainer)
+      .background(MaterialTheme.miseColors.cardBackground)
       .height(IntrinsicSize.Min)
       .padding(vertical = 12.dp, horizontal = 4.dp),
   ) {

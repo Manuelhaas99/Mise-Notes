@@ -72,11 +72,33 @@ class NewRecipeViewModelTest {
   private fun newViewModel(handle: SavedStateHandle = SavedStateHandle()) =
     NewRecipeViewModel(handle, RecipeRepository(fakeDao))
 
+  // Adds an item as the screen does: one editor at a time, closed with something typed so the item is kept.
+  private fun NewRecipeViewModel.newStep(fill: (Long) -> Unit = { onStepTextChange(it, "Step $it") }): Long =
+    addStep()!!.also { fill(it); closeEditor() }
+
+  private fun NewRecipeViewModel.newIngredient(fill: (Long) -> Unit = { onIngredientNameChange(it, "Item $it") }): Long =
+    addIngredient()!!.also { fill(it); closeEditor() }
+
+  @Test
+  fun addWhileAnEditorIsOpen_addsNothing() {
+    val vm = newViewModel()
+    val first = vm.addIngredient()!!
+
+    assertNull(vm.addIngredient())
+    assertNull(vm.addStep())
+
+    assertEquals(listOf(first), vm.form.ingredients.map { it.key })
+    assertTrue(vm.form.steps.isEmpty())
+    assertEquals(EditTarget(EditTarget.Kind.INGREDIENT, first), vm.form.editing)
+    vm.closeEditor()
+    assertEquals(0L, vm.addStep())
+  }
+
   @Test
   fun addStep_givesDistinctGrowingKeys_removeStepKeepsOrder() {
     val vm = newViewModel()
 
-    val keys = List(3) { vm.addStep() }
+    val keys = List(3) { vm.newStep() }
     vm.removeStep(keys[1])
 
     assertEquals(listOf(0L, 1L, 2L), keys)
@@ -86,7 +108,7 @@ class NewRecipeViewModelTest {
   @Test
   fun moveStep_swapsNeighbours_andDoesNothingAtTheEdges() {
     val vm = newViewModel()
-    val (a, b, c) = List(3) { vm.addStep() }
+    val (a, b, c) = List(3) { vm.newStep() }
 
     assertEquals(0, vm.moveStepUp(b))
     assertEquals(listOf(b, a, c), vm.form.steps.map { it.key })
@@ -103,7 +125,7 @@ class NewRecipeViewModelTest {
   @Test
   fun removeThenRestore_putsTheStepBackInPlaceWithItsKey() {
     val vm = newViewModel()
-    val (a, b, c) = List(3) { vm.addStep() }
+    val (a, b, c) = List(3) { vm.newStep() }
     vm.onStepTextChange(b, "Stir")
 
     val removed = vm.removeStep(b)!!
@@ -119,7 +141,7 @@ class NewRecipeViewModelTest {
   @Test
   fun restoreStep_afterTheListShrank_appendsAtTheEnd() {
     val vm = newViewModel()
-    val (a, b, c) = List(3) { vm.addStep() }
+    val (a, b, c) = List(3) { vm.newStep() }
 
     val removed = vm.removeStep(c)!!
     vm.removeStep(b)
@@ -136,13 +158,14 @@ class NewRecipeViewModelTest {
     vm.onTitleChange(" Soup ")
     vm.onPrepTimeChange("10")
     vm.onCookingTimeChange("25")
-    val (a, blank, b) = List(3) { vm.addStep() }
-    vm.onStepTextChange(a, " Chop ")
-    vm.onStepTextChange(b, "Boil")
-    vm.onStepDurationChange(b, "8")
+    vm.newStep { vm.onStepTextChange(it, " Chop ") }
+    vm.newStep { vm.onStepDurationChange(it, "3") }
+    val b = vm.newStep {
+      vm.onStepTextChange(it, "Boil")
+      vm.onStepDurationChange(it, "8")
+    }
     vm.moveStepUp(b)
     vm.moveStepUp(b)
-    vm.onStepDurationChange(blank, "3")
 
     vm.save()
 
@@ -207,12 +230,12 @@ class NewRecipeViewModelTest {
     val handle = SavedStateHandle()
     val vm = newViewModel(handle)
     vm.onTitleChange("Soup")
-    vm.onCategoryChange("Starters")
     vm.onServingsChange("6")
     vm.onPrepTimeChange("5")
-    val key = vm.addStep()
-    vm.onStepTextChange(key, "Boil")
-    vm.onStepDurationChange(key, "12")
+    vm.newStep {
+      vm.onStepTextChange(it, "Boil")
+      vm.onStepDurationChange(it, "12")
+    }
     vm.addStep()
 
     val restored = newViewModel(SavedStateHandle(mapOf("new_recipe_form" to handle.get<String>("new_recipe_form"))))
@@ -242,9 +265,11 @@ class NewRecipeViewModelTest {
   fun addAndEdit_openTheEditor_unknownKeysAreIgnored() {
     val vm = newViewModel()
 
-    val ingredient = vm.addIngredient()
+    val ingredient = vm.addIngredient()!!
     assertEquals(EditTarget(EditTarget.Kind.INGREDIENT, ingredient), vm.form.editing)
-    val step = vm.addStep()
+    vm.onIngredientNameChange(ingredient, "Salt")
+    vm.closeEditor()
+    val step = vm.addStep()!!
     assertEquals(EditTarget(EditTarget.Kind.STEP, step), vm.form.editing)
 
     vm.editIngredient(ingredient)
@@ -258,7 +283,7 @@ class NewRecipeViewModelTest {
   @Test
   fun closeEditor_dropsOnlyTheEditedItemWhenBlank() {
     val vm = newViewModel()
-    val flour = vm.addIngredient()
+    val flour = vm.addIngredient()!!
     vm.onIngredientNameChange(flour, "Flour")
     vm.closeEditor()
     assertNull(vm.form.editing)
@@ -274,7 +299,7 @@ class NewRecipeViewModelTest {
     assertTrue(vm.form.steps.isEmpty())
     assertEquals(listOf(flour), vm.form.ingredients.map { it.key })
 
-    val titled = vm.addStep()
+    val titled = vm.addStep()!!
     vm.onStepTitleChange(titled, "Mix")
     vm.closeEditor()
     assertEquals(listOf(StepField(key = titled, title = "Mix")), vm.form.steps)
@@ -283,7 +308,7 @@ class NewRecipeViewModelTest {
   @Test
   fun removeThenRestoreIngredient_keepsPlaceAndKey() {
     val vm = newViewModel()
-    val (a, b, c) = List(3) { vm.addIngredient() }
+    val (a, b, c) = List(3) { vm.newIngredient() }
     vm.onIngredientNameChange(b, "Milk")
     vm.editIngredient(b)
 
@@ -301,8 +326,8 @@ class NewRecipeViewModelTest {
   @Test
   fun removeItem_closesOnlyItsOwnEditor() {
     val vm = newViewModel()
-    val ingredient = vm.addIngredient()
-    val step = vm.addStep()
+    val ingredient = vm.newIngredient()
+    val step = vm.addStep()!!
 
     vm.removeIngredient(ingredient)
     assertEquals(EditTarget(EditTarget.Kind.STEP, step), vm.form.editing)
@@ -314,7 +339,7 @@ class NewRecipeViewModelTest {
   @Test
   fun moveIngredient_movesAndReturnsNullAtTheEdges() {
     val vm = newViewModel()
-    val (a, b, c) = List(3) { vm.addIngredient() }
+    val (a, b, c) = List(3) { vm.newIngredient() }
 
     assertEquals(1, vm.moveIngredient(a, 1))
     assertEquals(listOf(b, a, c), vm.form.ingredients.map { it.key })
@@ -332,17 +357,18 @@ class NewRecipeViewModelTest {
     val vm = newViewModel()
     vm.onTitleChange("Bread")
     vm.onDescriptionChange(" Crusty ")
-    val salt = vm.addIngredient()
-    vm.onIngredientNameChange(salt, "Salt")
-    vm.onIngredientUnitChange(salt, MeasurementUnit.TO_TASTE)
-    val flour = vm.addIngredient()
-    vm.onIngredientNameChange(flour, " Flour ")
-    vm.onIngredientQuantityChange(flour, "1 1/2")
-    vm.onIngredientUnitChange(flour, MeasurementUnit.CUP)
-    vm.onIngredientPreparationChange(flour, " sifted ")
+    vm.newIngredient {
+      vm.onIngredientNameChange(it, "Salt")
+      vm.onIngredientUnitChange(it, MeasurementUnit.TO_TASTE)
+    }
+    val flour = vm.newIngredient {
+      vm.onIngredientNameChange(it, " Flour ")
+      vm.onIngredientQuantityChange(it, "1 1/2")
+      vm.onIngredientUnitChange(it, MeasurementUnit.CUP)
+      vm.onIngredientPreparationChange(it, " sifted ")
+    }
     vm.moveIngredient(flour, -1)
-    val step = vm.addStep()
-    vm.onStepTitleChange(step, " Mix ")
+    vm.newStep { vm.onStepTitleChange(it, " Mix ") }
 
     vm.save()
 
@@ -382,7 +408,7 @@ class NewRecipeViewModelTest {
     val vm = newViewModel(handle)
     vm.onModeChange(FormMode.VERSION)
     vm.onDescriptionChange("Warm")
-    val key = vm.addIngredient()
+    val key = vm.addIngredient()!!
     vm.onIngredientNameChange(key, "Milk")
     vm.onIngredientUnitChange(key, MeasurementUnit.CUP)
 

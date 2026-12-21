@@ -16,3 +16,6 @@ val Shapes = Shapes(
   // Large cards and hero
   extraLarge = RoundedCornerShape(28.dp),
 )
+
+/** Ingredient rows and the version hint; a size of the design that Material's scale has no slot for. */
+val RowShape = RoundedCornerShape(12.dp)

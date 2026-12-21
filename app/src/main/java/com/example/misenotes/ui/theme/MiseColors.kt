@@ -17,6 +17,8 @@ data class MiseColors(
   /** Large decorative icon on a [recipeTones] background, softer than [onRecipeTone]. */
   val recipeToneIconMuted: Color,
   val divider: Color,
+  /** Fill of quiet cards such as the stats box and the "Based on" card. */
+  val cardBackground: Color,
   /** Card background for a step or field that changed between versions. */
   val changedBackground: Color,
   val changedBorder: Color,
@@ -32,16 +34,18 @@ val LightMiseColors = MiseColors(
   onRecipeTone = LightOnRecipeTone,
   recipeToneIconMuted = LightOnRecipeTone.copy(alpha = 0.35f),
   divider = LightDivider,
+  cardBackground = LightSurfaceContainer,
   changedBackground = LightChangedBackground,
   changedBorder = LightChangedBorder,
   changedRowBackground = LightChangedRowBackground,
 )
 
-fun darkMiseColors(divider: Color) = MiseColors(
+fun darkMiseColors(divider: Color, cardBackground: Color) = MiseColors(
   recipeTones = listOf(DarkRecipeTone1, DarkRecipeTone2, DarkRecipeTone3, DarkRecipeTone4),
   onRecipeTone = DarkOnRecipeTone,
   recipeToneIconMuted = DarkOnRecipeTone.copy(alpha = 0.45f),
   divider = divider,
+  cardBackground = cardBackground,
   changedBackground = DarkChangedBackground,
   changedBorder = DarkChangedBorder,
   changedRowBackground = DarkChangedRowBackground,
