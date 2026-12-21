@@ -94,13 +94,13 @@ class NewRecipeValidationTest {
 
   @Test
   fun validForm_givesDraftWithUntrimmedTextAndNumericTimes() {
-    val form = NewRecipeForm(title = " Soup ", category = " Starters ", servings = "3", prepTime = "10", cookingTime = "")
+    val form = NewRecipeForm(title = " Soup ", servings = "3", prepTime = "10", cookingTime = "")
 
     val check = validateNewRecipe(form)
 
     assertFalse(check.errors.hasAny)
     assertEquals(
-      RecipeDraft(title = " Soup ", category = " Starters ", servings = 3, prepTimeMin = 10, cookingTimeMin = 0),
+      RecipeDraft(title = " Soup ", servings = 3, prepTimeMin = 10, cookingTimeMin = 0),
       check.draft,
     )
   }

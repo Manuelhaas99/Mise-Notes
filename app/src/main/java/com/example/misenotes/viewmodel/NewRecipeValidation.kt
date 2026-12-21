@@ -1,5 +1,6 @@
 package com.example.misenotes.viewmodel
 
+import androidx.compose.runtime.Immutable
 import com.example.misenotes.data.local.entity.MeasurementUnit
 import com.example.misenotes.data.repository.IngredientDraft
 import com.example.misenotes.data.repository.RecipeDraft
@@ -20,6 +21,8 @@ fun parseMinutes(text: String): Int? {
 /** Whole number greater than 0 → value; anything else → null. */
 fun parseServings(text: String): Int? = text.toIntOrNull()?.takeIf { it > 0 }
 
+// Sets are read-only here, so rows and cards can skip recomposition while the user types.
+@Immutable
 data class NewRecipeErrors(
   // Blank title disables Save without a message.
   val title: Boolean = false,
@@ -69,7 +72,6 @@ fun validateNewRecipe(form: NewRecipeForm): NewRecipeCheck {
   val draft = RecipeDraft(
     title = form.title,
     description = form.description,
-    category = form.category,
     servings = servings!!,
     prepTimeMin = prepTime!!,
     cookingTimeMin = cookingTime!!,

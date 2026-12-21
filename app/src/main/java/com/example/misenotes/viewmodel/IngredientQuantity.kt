@@ -61,6 +61,21 @@ private val commonFractions = listOf(
 )
 private const val FRACTION_TOLERANCE = 0.005
 
+/** Fractions offered as shortcuts: the decimal keyboard usually has no "/". */
+val QUANTITY_FRACTIONS: List<String> = commonFractions.map { it.second }
+
+// A whole number, optionally followed by a fraction that a new fraction replaces.
+private val wholeNumberPattern = Regex("""(0*[1-9][0-9]*)(\s+[0-9]+/[0-9]+)?""")
+
+/**
+ * Adds [fraction] to a whole quantity ("1" → "1 1/2") or swaps the fraction of a mixed one
+ * ("1 1/4" → "1 1/2"); any other text is replaced by it.
+ */
+fun withFraction(text: String, fraction: String): String {
+  val whole = wholeNumberPattern.matchEntire(text.trim())?.groupValues?.get(1)
+  return if (whole != null) "$whole $fraction" else fraction
+}
+
 /**
  * 2.0 → "2"; 0.5 → "1/2"; 1.5 → "1 1/2"; quarters and thirds as fractions;
  * anything else with up to 2 decimals and [locale]'s decimal separator.

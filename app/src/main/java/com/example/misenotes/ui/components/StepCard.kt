@@ -21,10 +21,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.misenotes.R
 
-/** Read-only step of a recipe: big number, instructions and, if set, a chip with its minutes. */
+/** Read-only step of a recipe: big number, optional title, instructions and, if set, a chip with its minutes. */
 @Composable
 fun StepCard(
   number: Int,
+  title: String,
   text: String,
   durationMin: Int?,
   modifier: Modifier = Modifier,
@@ -50,7 +51,12 @@ fun StepCard(
         .semantics { contentDescription = stepLabel },
     )
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-      Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      if (title.isNotBlank()) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+      }
+      if (text.isNotBlank()) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
       if (durationMin != null) {
         val spokenMinutes = pluralStringResource(R.plurals.recipe_minutes, durationMin, durationMin)
         Text(

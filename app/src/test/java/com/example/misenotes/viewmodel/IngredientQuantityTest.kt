@@ -2,6 +2,7 @@ package com.example.misenotes.viewmodel
 
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -39,5 +40,25 @@ class IngredientQuantityTest {
     assertEquals("0,13", formatQuantity(0.125, Locale.GERMANY))
     assertEquals("0.26", formatQuantity(0.26, Locale.US))
     assertEquals("1500.3", formatQuantity(1500.3, Locale.US))
+  }
+
+  @Test
+  fun withFraction_addsItToAWholeNumber_swapsTheFractionOfAMixedOne_andReplacesAnythingElse() {
+    assertEquals("1 1/2", withFraction("1", "1/2"))
+    assertEquals("12 1/4", withFraction(" 12 ", "1/4"))
+    assertEquals("1/2", withFraction("", "1/2"))
+    assertEquals("1/2", withFraction("0", "1/2"))
+    assertEquals("1/2", withFraction("1/4", "1/2"))
+    assertEquals("1 1/2", withFraction("1 1/4", "1/2"))
+    assertEquals("3 2/3", withFraction(" 3  1/3 ", "2/3"))
+    assertEquals("1/2", withFraction("0 1/4", "1/2"))
+    assertEquals("1/2", withFraction("1 1/4 cup", "1/2"))
+    assertEquals("1/2", withFraction("0.5", "1/2"))
+  }
+
+  @Test
+  fun quantityFractions_areAllValidQuantities() {
+    assertEquals(listOf("1/4", "1/3", "1/2", "2/3", "3/4"), QUANTITY_FRACTIONS)
+    QUANTITY_FRACTIONS.forEach { assertNotNull(parseQuantity(it)) }
   }
 }

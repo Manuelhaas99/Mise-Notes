@@ -20,7 +20,6 @@ data class NewRecipeForm(
   val mode: FormMode = FormMode.NEW,
   val title: String = "",
   val description: String = "",
-  val category: String = "",
   // Version mode only and never saved until versions exist; kept apart so switching modes mixes nothing.
   val versionName: String = "",
   val versionDescription: String = "",
@@ -37,7 +36,7 @@ data class NewRecipeForm(
 ) {
   /** True when closing would lose something typed; servings and mode have defaults, so they don't count. */
   val hasUserInput: Boolean
-    get() = listOf(title, description, category, versionName, versionDescription, prepTime, cookingTime)
+    get() = listOf(title, description, versionName, versionDescription, prepTime, cookingTime)
       .any { it.isNotBlank() } ||
       ingredients.any { !it.isBlank } || steps.any { !it.isBlank }
 }

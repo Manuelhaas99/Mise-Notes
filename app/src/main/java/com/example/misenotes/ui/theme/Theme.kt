@@ -106,7 +106,11 @@ fun MiseNotesTheme(
     if (darkTheme) darkColorSchemeFor(darkVariant) else LightColorScheme
   }
   val miseColors = remember(darkTheme, darkVariant) {
-    if (darkTheme) darkMiseColors(darkVariant.neutrals.line) else LightMiseColors
+    if (darkTheme) {
+      darkMiseColors(divider = darkVariant.neutrals.line, cardBackground = darkVariant.neutrals.surface1)
+    } else {
+      LightMiseColors
+    }
   }
 
   val view = LocalView.current
