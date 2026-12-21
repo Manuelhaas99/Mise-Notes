@@ -27,7 +27,8 @@ class RecipeDetailContentTest {
   @Test
   fun content_showsTitleChipsAndStats() {
     val state = RecipeDetailUiState.Content(
-      title = "Pasta carbonara", category = "Italian", servings = 4, totalTimeMin = 35, ingredientCount = 0,
+      title = "Pasta carbonara", category = "Italian", servings = 4, totalTimeMin = 35,
+      description = "", ingredients = emptyList(),
       steps = emptyList(),
     )
     composeRule.setContent {
@@ -45,7 +46,8 @@ class RecipeDetailContentTest {
   @Test
   fun content_withoutTimeOrCategory_showsPlaceholders() {
     val state = RecipeDetailUiState.Content(
-      title = "Toast", category = "", servings = 1, totalTimeMin = 0, ingredientCount = 0, steps = emptyList()
+      title = "Toast", category = "", servings = 1, totalTimeMin = 0,
+      description = "", ingredients = emptyList(), steps = emptyList(),
     )
     composeRule.setContent {
       MiseNotesTheme { RecipeDetailContent(state, recipeId = 2, onBack = {}) }
@@ -72,8 +74,11 @@ class RecipeDetailContentTest {
   @Test
   fun content_withSteps_showsStepsSection() {
     val state = RecipeDetailUiState.Content(
-      title = "Soup", category = "", servings = 2, totalTimeMin = 0, ingredientCount = 0,
-      steps = listOf(DetailStep(id = 1, text = "Chop the onion", durationMin = 8), DetailStep(id = 2, text = "Boil", durationMin = null)),
+      title = "Soup", category = "", servings = 2, totalTimeMin = 0, description = "", ingredients = emptyList(),
+      steps = listOf(
+        DetailStep(id = 1, title = "", text = "Chop the onion", durationMin = 8),
+        DetailStep(id = 2, title = "", text = "Boil", durationMin = null),
+      ),
     )
     composeRule.setContent {
       MiseNotesTheme { RecipeDetailContent(state, recipeId = 1, onBack = {}) }
@@ -89,7 +94,8 @@ class RecipeDetailContentTest {
   @Test
   fun content_withoutSteps_hidesStepsSection() {
     val state = RecipeDetailUiState.Content(
-      title = "Soup", category = "", servings = 2, totalTimeMin = 0, ingredientCount = 0, steps = emptyList()
+      title = "Soup", category = "", servings = 2, totalTimeMin = 0,
+      description = "", ingredients = emptyList(), steps = emptyList(),
     )
     composeRule.setContent {
       MiseNotesTheme { RecipeDetailContent(state, recipeId = 1, onBack = {}) }

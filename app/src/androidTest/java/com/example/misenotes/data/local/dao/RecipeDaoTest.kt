@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.misenotes.data.local.RecipesDatabase
 import com.example.misenotes.data.local.entity.Ingredient
+import com.example.misenotes.data.local.entity.MeasurementUnit
 import com.example.misenotes.data.local.entity.Recipe
 import com.example.misenotes.data.local.entity.RecipeVersion
 import com.example.misenotes.data.local.entity.Step
@@ -131,6 +132,31 @@ class RecipeDaoTest {
     assertEquals(listOf("Chop", "Boil", "Serve"), steps.map { it.text })
     assertEquals(listOf(null, 8, null), steps.map { it.durationMin })
     assertTrue(steps.all { it.versionId == version.version.id })
+  }
+
+  @Test
+  fun createRecipeWithOriginal_keepsDescriptionTitlesAndIngredientsInOrder() = runTest {
+    val id = dao.createRecipeWithOriginal(
+      recipe = Recipe(title = "Soup"),
+      original = RecipeVersion(recipeId = 0, description = "Warm"),
+      ingredients = listOf(
+        Ingredient(versionId = 555, name = "Onion", quantity = 0.5, unit = MeasurementUnit.PIECE, position = 9),
+        Ingredient(versionId = 555, name = "Milk", quantity = 2.0, unit = MeasurementUnit.CUP, preparation = "cold"),
+      ),
+      steps = listOf(Step(versionId = 555, title = "Prep", text = "Chop")),
+    )
+
+    val version = dao.observeRecipeWithVersions(id).first()!!.versions.single()
+
+    assertEquals("Warm", version.version.description)
+    assertEquals("Prep", version.steps.single().title)
+    val ingredients = version.ingredients.sortedBy { it.position }
+    assertEquals(listOf(0, 1), ingredients.map { it.position })
+    assertEquals(listOf("Onion", "Milk"), ingredients.map { it.name })
+    assertEquals(listOf(0.5, 2.0), ingredients.map { it.quantity })
+    assertEquals(listOf(MeasurementUnit.PIECE, MeasurementUnit.CUP), ingredients.map { it.unit })
+    assertEquals(listOf("", "cold"), ingredients.map { it.preparation })
+    assertTrue(ingredients.all { it.versionId == version.version.id })
   }
 
   private fun countRows(table: String): Int =

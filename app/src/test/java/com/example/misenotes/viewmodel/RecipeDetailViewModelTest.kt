@@ -2,6 +2,7 @@ package com.example.misenotes.viewmodel
 
 import com.example.misenotes.data.local.dao.RecipeDao
 import com.example.misenotes.data.local.entity.Ingredient
+import com.example.misenotes.data.local.entity.MeasurementUnit
 import com.example.misenotes.data.local.entity.Recipe
 import com.example.misenotes.data.local.entity.RecipeVersion
 import com.example.misenotes.data.local.entity.Step
@@ -49,7 +50,8 @@ class RecipeDetailViewModelTest {
 
   private val original = VersionWithDetails(
     version = RecipeVersion(
-      id = 7, recipeId = 1, isOriginal = true, servings = 3, prepTimeMin = 10, cookingTimeMin = 25
+      id = 7, recipeId = 1, isOriginal = true, servings = 3, prepTimeMin = 10, cookingTimeMin = 25,
+      description = "Warm",
     ),
     ingredients = ingredients(versionId = 7, count = 2),
     steps = emptyList(),
@@ -58,7 +60,8 @@ class RecipeDetailViewModelTest {
   // Lower id than the original and different values, so reading the wrong version fails.
   private val personal = VersionWithDetails(
     version = RecipeVersion(
-      id = 3, recipeId = 1, name = "Mine", servings = 8, prepTimeMin = 99, cookingTimeMin = 99
+      id = 3, recipeId = 1, name = "Mine", servings = 8, prepTimeMin = 99, cookingTimeMin = 99,
+      description = "Other",
     ),
     ingredients = ingredients(versionId = 3, count = 5),
     steps = emptyList(),
@@ -67,7 +70,9 @@ class RecipeDetailViewModelTest {
   private val soup = RecipeWithVersions(recipe = soupRecipe, versions = listOf(original))
 
   private val soupContent = RecipeDetailUiState.Content(
-    title = "Soup", category = "Starters", servings = 3, totalTimeMin = 35, ingredientCount = 2, steps = emptyList()
+    title = "Soup", category = "Starters", servings = 3, totalTimeMin = 35, description = "Warm",
+    ingredients = List(2) { DetailIngredient(0, "Ingredient $it", 0.0, MeasurementUnit.GRAM, "") },
+    steps = emptyList(),
   )
 
   @Before
@@ -143,15 +148,42 @@ class RecipeDetailViewModelTest {
     val withSteps = original.copy(
       steps = listOf(
         Step(id = 21, versionId = 7, position = 1, text = "Simmer", durationMin = 20),
-        Step(id = 22, versionId = 7, position = 0, text = "Chop"),
+        Step(id = 22, versionId = 7, position = 0, title = "Prep", text = "Chop"),
       )
     )
 
     details.emit(RecipeWithVersions(recipe = soupRecipe, versions = listOf(withSteps)))
 
     assertEquals(
-      listOf(DetailStep(id = 22, text = "Chop", durationMin = null), DetailStep(id = 21, text = "Simmer", durationMin = 20)),
+      listOf(
+        DetailStep(id = 22, title = "Prep", text = "Chop", durationMin = null),
+        DetailStep(id = 21, title = "", text = "Simmer", durationMin = 20),
+      ),
       (vm.uiState.value as RecipeDetailUiState.Content).steps,
+    )
+  }
+
+  @Test
+  fun originalIngredients_shownInPositionOrderWithAllTheirData() = runTest {
+    val vm = subscribedViewModel()
+    val withIngredients = original.copy(
+      ingredients = listOf(
+        Ingredient(id = 31, versionId = 7, name = "Salt", unit = MeasurementUnit.TO_TASTE, position = 1),
+        Ingredient(
+          id = 32, versionId = 7, name = "Onion", quantity = 2.0, unit = MeasurementUnit.PIECE,
+          preparation = "chopped", position = 0,
+        ),
+      )
+    )
+
+    details.emit(RecipeWithVersions(recipe = soupRecipe, versions = listOf(withIngredients)))
+
+    assertEquals(
+      listOf(
+        DetailIngredient(32, "Onion", 2.0, MeasurementUnit.PIECE, "chopped"),
+        DetailIngredient(31, "Salt", 0.0, MeasurementUnit.TO_TASTE, ""),
+      ),
+      (vm.uiState.value as RecipeDetailUiState.Content).ingredients,
     )
   }
 }
