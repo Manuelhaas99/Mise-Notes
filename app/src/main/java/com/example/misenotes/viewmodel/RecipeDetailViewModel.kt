@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.misenotes.data.local.RecipesDatabase
+import com.example.misenotes.data.local.entity.MeasurementUnit
 import com.example.misenotes.data.local.relation.RecipeWithVersions
 import com.example.misenotes.data.repository.RecipeRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,7 +14,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /** One step of the version shown in the detail, already in display order. */
-data class DetailStep(val id: Long, val text: String, val durationMin: Int?)
+data class DetailStep(val id: Long, val title: String, val text: String, val durationMin: Int?)
+
+/** One ingredient of the version shown in the detail, already in display order. */
+data class DetailIngredient(
+  val id: Long,
+  val name: String,
+  val quantity: Double,
+  val unit: MeasurementUnit,
+  val preparation: String,
+)
 
 sealed interface RecipeDetailUiState {
   data object Loading : RecipeDetailUiState
@@ -22,8 +32,9 @@ sealed interface RecipeDetailUiState {
     val title: String,
     val category: String,
     val servings: Int,
+    val description: String,
     val totalTimeMin: Int,
-    val ingredientCount: Int,
+    val ingredients: List<DetailIngredient>,
     val steps: List<DetailStep>,
   ) : RecipeDetailUiState
 }
@@ -50,8 +61,9 @@ private fun RecipeWithVersions.toContent(): RecipeDetailUiState.Content? {
     title = recipe.title,
     category = recipe.category,
     servings = original.version.servings,
+    description = original.version.description,
     totalTimeMin = original.version.prepTimeMin + original.version.cookingTimeMin,
-    ingredientCount = original.ingredients.size,
-    steps = original.steps.map { DetailStep(it.id, it.text, it.durationMin) },
+    ingredients = original.ingredients.map { DetailIngredient(it.id, it.name, it.quantity, it.unit, it.preparation) },
+    steps = original.steps.map { DetailStep(it.id, it.title, it.text, it.durationMin) },
   )
 }

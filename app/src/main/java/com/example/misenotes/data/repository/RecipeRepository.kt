@@ -1,6 +1,7 @@
 package com.example.misenotes.data.repository
 
 import com.example.misenotes.data.local.dao.RecipeDao
+import com.example.misenotes.data.local.entity.Ingredient
 import com.example.misenotes.data.local.entity.Recipe
 import com.example.misenotes.data.local.entity.RecipeVersion
 import com.example.misenotes.data.local.entity.Step
@@ -21,12 +22,23 @@ class RecipeRepository(private val dao: RecipeDao) {
       recipe = Recipe(title = draft.title.trim(), category = draft.category.trim()),
       original = RecipeVersion(
         recipeId = 0,
+        description = draft.description.trim(),
         servings = draft.servings,
         prepTimeMin = draft.prepTimeMin,
         cookingTimeMin = draft.cookingTimeMin,
       ),
-      ingredients = emptyList(),
-      steps = draft.steps.map { Step(versionId = 0, text = it.text.trim(), durationMin = it.durationMin) },
+      ingredients = draft.ingredients.map {
+        Ingredient(
+          versionId = 0,
+          name = it.name.trim(),
+          quantity = it.quantity,
+          unit = it.unit,
+          preparation = it.preparation.trim(),
+        )
+      },
+      steps = draft.steps.map {
+        Step(versionId = 0, title = it.title.trim(), text = it.text.trim(), durationMin = it.durationMin)
+      },
     )
 
   suspend fun deleteRecipe(recipe: Recipe) = dao.deleteRecipe(recipe)

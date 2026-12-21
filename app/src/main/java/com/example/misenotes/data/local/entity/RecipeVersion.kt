@@ -1,5 +1,6 @@
 package com.example.misenotes.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -25,6 +26,9 @@ data class RecipeVersion(
   val servings: Int = 1,
   val prepTimeMin: Int = 0,
   val cookingTimeMin: Int = 0,
+  // Per version (in a personal version it says what changes); not [notes], the user's private note.
+  // SQL default too, so a later automatic migration can add the column to existing rows.
+  @ColumnInfo(defaultValue = "") val description: String = "",
   val photoPath: String? = null,
   val notes: String = "",
   val rating: Int? = null,

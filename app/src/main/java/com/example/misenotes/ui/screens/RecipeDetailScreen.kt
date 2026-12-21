@@ -193,11 +193,14 @@ private val previewContent = RecipeDetailUiState.Content(
   category = "Italian",
   servings = 4,
   totalTimeMin = 35,
-  ingredientCount = 0,
+  description = "",
+  ingredients = emptyList(),
   steps = listOf(
-    DetailStep(id = 1, text = "Boil the pasta in salted water until al dente.", durationMin = 10),
-    DetailStep(id = 2, text = "Whisk the eggs with the grated cheese and plenty of black pepper.", durationMin = null),
-    DetailStep(id = 3, text = "Fry the guanciale, then toss everything together off the heat.", durationMin = 8),
+    DetailStep(id = 1, title = "", text = "Boil the pasta in salted water until al dente.", durationMin = 10),
+    DetailStep(
+      id = 2, title = "", text = "Whisk the eggs with the grated cheese and plenty of black pepper.", durationMin = null
+    ),
+    DetailStep(id = 3, title = "", text = "Fry the guanciale, then toss everything together off the heat.", durationMin = 8),
   ),
 )
 

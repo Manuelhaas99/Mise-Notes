@@ -1,5 +1,7 @@
 package com.example.misenotes.viewmodel
 
+import com.example.misenotes.data.local.entity.MeasurementUnit
+import com.example.misenotes.data.repository.IngredientDraft
 import com.example.misenotes.data.repository.RecipeDraft
 import com.example.misenotes.data.repository.StepDraft
 import org.junit.Assert.assertEquals
@@ -81,7 +83,11 @@ class NewRecipeValidationTest {
     val draft = validateNewRecipe(form).draft
 
     assertEquals(
-      listOf(StepDraft("Chop"), StepDraft("Boil", durationMin = null), StepDraft("Serve", durationMin = 2)),
+      listOf(
+        StepDraft(text = "Chop"),
+        StepDraft(text = "Boil", durationMin = null),
+        StepDraft(text = "Serve", durationMin = 2),
+      ),
       draft?.steps,
     )
   }
@@ -104,5 +110,82 @@ class NewRecipeValidationTest {
     assertFalse(NewRecipeForm(servings = "8", steps = listOf(StepField(key = 0))).hasUserInput)
     assertTrue(NewRecipeForm(steps = listOf(StepField(key = 0, duration = "5"))).hasUserInput)
     assertTrue(NewRecipeForm(cookingTime = "5").hasUserInput)
+  }
+
+  @Test
+  fun hasUserInput_countsIngredientsStepTitlesAndDescriptions() {
+    assertFalse(NewRecipeForm(mode = FormMode.VERSION, ingredients = listOf(IngredientField(key = 0))).hasUserInput)
+    assertTrue(NewRecipeForm(ingredients = listOf(IngredientField(key = 0, quantity = "2"))).hasUserInput)
+    assertTrue(NewRecipeForm(steps = listOf(StepField(key = 0, title = "Mix"))).hasUserInput)
+    assertTrue(NewRecipeForm(description = "Grandma's").hasUserInput)
+    assertTrue(NewRecipeForm(versionName = "Dairy-free").hasUserInput)
+    assertTrue(NewRecipeForm(versionDescription = "No milk").hasUserInput)
+  }
+
+  @Test
+  fun ingredients_blankOnesAreDroppedAndToTasteNeedsNoQuantity() {
+    val form = NewRecipeForm(
+      title = "Soup",
+      description = "Warm",
+      ingredients = listOf(
+        IngredientField(key = 0, name = "Flour", quantity = "1/2", unit = MeasurementUnit.CUP, preparation = "sifted"),
+        IngredientField(key = 1, unit = MeasurementUnit.LITER),
+        IngredientField(key = 2, name = "Salt", quantity = "junk", unit = MeasurementUnit.TO_TASTE),
+      ),
+    )
+
+    val check = validateNewRecipe(form)
+
+    assertFalse(check.errors.hasAny)
+    assertEquals("Warm", check.draft?.description)
+    assertEquals(
+      listOf(
+        IngredientDraft("Flour", 0.5, MeasurementUnit.CUP, "sifted"),
+        IngredientDraft("Salt", 0.0, MeasurementUnit.TO_TASTE),
+      ),
+      check.draft?.ingredients,
+    )
+  }
+
+  @Test
+  fun ingredientWithoutName_reportsThatKey() {
+    val form = NewRecipeForm(title = "Soup", ingredients = listOf(IngredientField(key = 4, quantity = "2")))
+
+    val check = validateNewRecipe(form)
+
+    assertEquals(NewRecipeErrors(ingredientNames = setOf(4)), check.errors)
+    assertNull(check.draft)
+  }
+
+  @Test
+  fun ingredientWithMissingOrInvalidQuantity_reportsThatKey() {
+    val form = NewRecipeForm(
+      title = "Soup",
+      ingredients = listOf(
+        IngredientField(key = 1, name = "Flour", quantity = "2"),
+        IngredientField(key = 2, name = "Milk"),
+        IngredientField(key = 3, name = "Eggs", quantity = "1/0", unit = MeasurementUnit.PIECE),
+      ),
+    )
+
+    val check = validateNewRecipe(form)
+
+    assertEquals(NewRecipeErrors(ingredientQuantities = setOf(2, 3)), check.errors)
+    assertNull(check.draft)
+  }
+
+  @Test
+  fun stepWithOnlyATitle_isKept() {
+    val form = NewRecipeForm(title = "Soup", steps = listOf(StepField(key = 0, title = "Boil"), StepField(key = 1)))
+
+    assertEquals(listOf(StepDraft(title = "Boil", text = "")), validateNewRecipe(form).draft?.steps)
+  }
+
+  @Test
+  fun versionMode_givesNoDraftAndNoErrors() {
+    val valid = NewRecipeForm(mode = FormMode.VERSION, title = "Soup")
+
+    assertEquals(NewRecipeCheck(NewRecipeErrors(), draft = null), validateNewRecipe(valid))
+    assertEquals(NewRecipeCheck(NewRecipeErrors(), draft = null), validateNewRecipe(valid.copy(title = "", servings = "x")))
   }
 }

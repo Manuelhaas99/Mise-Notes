@@ -3,6 +3,7 @@ package com.example.misenotes.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import com.example.misenotes.data.local.dao.RecipeDao
 import com.example.misenotes.data.local.entity.Ingredient
+import com.example.misenotes.data.local.entity.MeasurementUnit
 import com.example.misenotes.data.local.entity.Recipe
 import com.example.misenotes.data.local.entity.RecipeVersion
 import com.example.misenotes.data.local.entity.Step
@@ -178,6 +179,18 @@ class NewRecipeViewModelTest {
   }
 
   @Test
+  fun saveAgainAfterSuccess_insertsOnce() {
+    val vm = newViewModel()
+    vm.onTitleChange("Soup")
+
+    vm.save()
+    vm.save()
+
+    assertEquals(1, recipes.size)
+    assertEquals(false, vm.isSaving.value)
+  }
+
+  @Test
   fun save_withInvalidForm_insertsNothing() {
     val vm = newViewModel()
     vm.onTitleChange("Soup")
@@ -223,5 +236,188 @@ class NewRecipeViewModelTest {
     val key = vm.addStep()
 
     assertEquals(8L, key)
+  }
+
+  @Test
+  fun addAndEdit_openTheEditor_unknownKeysAreIgnored() {
+    val vm = newViewModel()
+
+    val ingredient = vm.addIngredient()
+    assertEquals(EditTarget(EditTarget.Kind.INGREDIENT, ingredient), vm.form.editing)
+    val step = vm.addStep()
+    assertEquals(EditTarget(EditTarget.Kind.STEP, step), vm.form.editing)
+
+    vm.editIngredient(ingredient)
+    vm.editIngredient(99)
+    assertEquals(EditTarget(EditTarget.Kind.INGREDIENT, ingredient), vm.form.editing)
+    vm.editStep(step)
+    vm.editStep(99)
+    assertEquals(EditTarget(EditTarget.Kind.STEP, step), vm.form.editing)
+  }
+
+  @Test
+  fun closeEditor_dropsOnlyTheEditedItemWhenBlank() {
+    val vm = newViewModel()
+    val flour = vm.addIngredient()
+    vm.onIngredientNameChange(flour, "Flour")
+    vm.closeEditor()
+    assertNull(vm.form.editing)
+
+    vm.addIngredient()
+    vm.closeEditor()
+    assertEquals(listOf(flour), vm.form.ingredients.map { it.key })
+
+    // Same key as the ingredient: only the step may go.
+    val step = vm.addStep()
+    assertEquals(flour, step)
+    vm.closeEditor()
+    assertTrue(vm.form.steps.isEmpty())
+    assertEquals(listOf(flour), vm.form.ingredients.map { it.key })
+
+    val titled = vm.addStep()
+    vm.onStepTitleChange(titled, "Mix")
+    vm.closeEditor()
+    assertEquals(listOf(StepField(key = titled, title = "Mix")), vm.form.steps)
+  }
+
+  @Test
+  fun removeThenRestoreIngredient_keepsPlaceAndKey() {
+    val vm = newViewModel()
+    val (a, b, c) = List(3) { vm.addIngredient() }
+    vm.onIngredientNameChange(b, "Milk")
+    vm.editIngredient(b)
+
+    val removed = vm.removeIngredient(b)!!
+
+    assertNull(vm.form.editing)
+    assertEquals(listOf(a, c), vm.form.ingredients.map { it.key })
+    vm.restoreIngredient(removed)
+    vm.restoreIngredient(removed)
+    assertEquals(listOf(a, b, c), vm.form.ingredients.map { it.key })
+    assertEquals("Milk", vm.form.ingredients[1].name)
+    assertNull(vm.removeIngredient(99))
+  }
+
+  @Test
+  fun removeItem_closesOnlyItsOwnEditor() {
+    val vm = newViewModel()
+    val ingredient = vm.addIngredient()
+    val step = vm.addStep()
+
+    vm.removeIngredient(ingredient)
+    assertEquals(EditTarget(EditTarget.Kind.STEP, step), vm.form.editing)
+
+    vm.removeStep(step)
+    assertNull(vm.form.editing)
+  }
+
+  @Test
+  fun moveIngredient_movesAndReturnsNullAtTheEdges() {
+    val vm = newViewModel()
+    val (a, b, c) = List(3) { vm.addIngredient() }
+
+    assertEquals(1, vm.moveIngredient(a, 1))
+    assertEquals(listOf(b, a, c), vm.form.ingredients.map { it.key })
+    assertEquals(1, vm.moveIngredient(c, -1))
+    assertEquals(listOf(b, c, a), vm.form.ingredients.map { it.key })
+
+    assertNull(vm.moveIngredient(b, -1))
+    assertNull(vm.moveIngredient(a, 1))
+    assertNull(vm.moveIngredient(99, 1))
+    assertEquals(listOf(b, c, a), vm.form.ingredients.map { it.key })
+  }
+
+  @Test
+  fun save_writesDescriptionIngredientsAndStepTitles() {
+    val vm = newViewModel()
+    vm.onTitleChange("Bread")
+    vm.onDescriptionChange(" Crusty ")
+    val salt = vm.addIngredient()
+    vm.onIngredientNameChange(salt, "Salt")
+    vm.onIngredientUnitChange(salt, MeasurementUnit.TO_TASTE)
+    val flour = vm.addIngredient()
+    vm.onIngredientNameChange(flour, " Flour ")
+    vm.onIngredientQuantityChange(flour, "1 1/2")
+    vm.onIngredientUnitChange(flour, MeasurementUnit.CUP)
+    vm.onIngredientPreparationChange(flour, " sifted ")
+    vm.moveIngredient(flour, -1)
+    val step = vm.addStep()
+    vm.onStepTitleChange(step, " Mix ")
+
+    vm.save()
+
+    assertEquals("Crusty", versions.single().description)
+    assertEquals(
+      listOf(
+        Ingredient(
+          versionId = 10, name = "Flour", quantity = 1.5, unit = MeasurementUnit.CUP, preparation = "sifted", position = 0
+        ),
+        Ingredient(versionId = 10, name = "Salt", quantity = 0.0, unit = MeasurementUnit.TO_TASTE, position = 1),
+      ),
+      ingredientCalls.single(),
+    )
+    assertEquals(listOf(Step(versionId = 10, position = 0, title = "Mix", text = "")), stepCalls.single())
+  }
+
+  @Test
+  fun versionMode_keepsBothTextsApart_andSavesNothing() {
+    val vm = newViewModel()
+    vm.onTitleChange("Soup")
+    vm.onModeChange(FormMode.VERSION)
+    vm.onVersionNameChange("Dairy-free")
+    vm.onVersionDescriptionChange("Oat drink")
+
+    vm.save()
+
+    assertTrue(recipes.isEmpty())
+    assertEquals(false, vm.isSaving.value)
+    vm.onModeChange(FormMode.NEW)
+    assertEquals("Soup", vm.form.title)
+    assertEquals("Dairy-free", vm.form.versionName)
+  }
+
+  @Test
+  fun newViewModel_restoresModeIngredientsAndOpenEditor() {
+    val handle = SavedStateHandle()
+    val vm = newViewModel(handle)
+    vm.onModeChange(FormMode.VERSION)
+    vm.onDescriptionChange("Warm")
+    val key = vm.addIngredient()
+    vm.onIngredientNameChange(key, "Milk")
+    vm.onIngredientUnitChange(key, MeasurementUnit.CUP)
+
+    val restored = newViewModel(SavedStateHandle(mapOf("new_recipe_form" to handle.get<String>("new_recipe_form"))))
+
+    assertEquals(vm.form, restored.form)
+    assertEquals(FormMode.VERSION, restored.form.mode)
+    assertEquals(EditTarget(EditTarget.Kind.INGREDIENT, key), restored.form.editing)
+  }
+
+  @Test
+  fun restore_fixesIngredientKeysAndDropsAnEditorWithoutItem() {
+    val saved = """{"ingredients":[{"key":5}],"nextIngredientKey":1,"editing":{"kind":"STEP","key":5}}"""
+    val vm = newViewModel(SavedStateHandle(mapOf("new_recipe_form" to saved)))
+
+    assertNull(vm.form.editing)
+    assertEquals(6L, vm.addIngredient())
+  }
+
+  @Test
+  fun restore_replacesUnknownEnumValuesWithTheDefault() {
+    val saved = """{"title":"Soup","mode":"OLD","ingredients":[{"key":0,"name":"Milk","unit":"OLD"}]}"""
+    val vm = newViewModel(SavedStateHandle(mapOf("new_recipe_form" to saved)))
+
+    assertEquals("Soup", vm.form.title)
+    assertEquals(FormMode.NEW, vm.form.mode)
+    assertEquals(IngredientField(key = 0).unit, vm.form.ingredients.single().unit)
+  }
+
+  @Test
+  fun restore_ignoresFieldsThatNoLongerExist() {
+    val saved = """{"title":"Soup","removedField":"x","steps":[{"key":0,"text":"Boil"}],"nextStepKey":1}"""
+    val vm = newViewModel(SavedStateHandle(mapOf("new_recipe_form" to saved)))
+
+    assertEquals("Soup", vm.form.title)
+    assertEquals("Boil", vm.form.steps.single().text)
   }
 }

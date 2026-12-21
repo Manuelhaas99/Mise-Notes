@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.misenotes.data.local.RecipesDatabase
 import com.example.misenotes.data.local.dao.RecipeDao
 import com.example.misenotes.data.local.entity.Ingredient
+import com.example.misenotes.data.local.entity.MeasurementUnit
 import com.example.misenotes.data.local.entity.Recipe
 import com.example.misenotes.data.local.entity.RecipeVersion
 import com.example.misenotes.data.local.entity.Step
@@ -120,7 +121,7 @@ class RecipeRepositoryTest {
         servings = 2,
         prepTimeMin = 15,
         cookingTimeMin = 40,
-        steps = listOf(StepDraft("  Mix  "), StepDraft("Knead", durationMin = 10), StepDraft("Bake")),
+        steps = listOf(StepDraft(text = "  Mix  "), StepDraft(text = "Knead", durationMin = 10), StepDraft(text = "Bake")),
       )
     )
 
@@ -130,5 +131,31 @@ class RecipeRepositoryTest {
     assertEquals(listOf(null, 10, null), version.steps.map { it.durationMin })
     assertEquals(15, version.version.prepTimeMin)
     assertEquals(40, version.version.cookingTimeMin)
+  }
+
+  @Test
+  fun createRecipe_savesTrimmedDescriptionIngredientsAndStepTitles() = runBlocking {
+    val id = repo.createRecipe(
+      RecipeDraft(
+        title = "Bread",
+        description = "  Crusty  ",
+        servings = 2,
+        ingredients = listOf(
+          IngredientDraft("  Flour ", 1.5, MeasurementUnit.CUP, " sifted "),
+          IngredientDraft("Salt", 0.0, MeasurementUnit.TO_TASTE),
+        ),
+        steps = listOf(StepDraft(title = " Mix ", text = " Stir well ")),
+      )
+    )
+
+    val version = withTimeout(5_000) { repo.observeRecipeWithVersions(id).first() }!!.versions.single()
+
+    assertEquals("Crusty", version.version.description)
+    assertEquals(listOf("Flour", "Salt"), version.ingredients.map { it.name })
+    assertEquals(listOf(1.5, 0.0), version.ingredients.map { it.quantity })
+    assertEquals(listOf(MeasurementUnit.CUP, MeasurementUnit.TO_TASTE), version.ingredients.map { it.unit })
+    assertEquals(listOf("sifted", ""), version.ingredients.map { it.preparation })
+    assertEquals("Mix", version.steps.single().title)
+    assertEquals("Stir well", version.steps.single().text)
   }
 }
